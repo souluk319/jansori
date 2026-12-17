@@ -152,9 +152,9 @@ What works today, from the maintainer's own runs (2026-12-17):
 
 | Job | CLI | State |
 | --- | --- | --- |
-| Image | grok | Verified |
-| Video | grok | Verified (not on free or X Basic tiers) |
-| GIF | grok video + ffmpeg | Verified |
+| Image | grok | Verified with an approve-all flag that 0.9.2 removed; not yet run without it |
+| Video | grok | Same as image (not on free or X Basic tiers) |
+| GIF | grok video + ffmpeg | Verified on a grok video |
 | Narration (GPT Live voice) | codex | Verified (script, below) |
 | Video review (watch and listen) | agy | Verified |
 | Image | codex, agy | Unverified: the call connects, but quota ran out before a saved file was seen |
@@ -167,7 +167,7 @@ Rules written into the project:
 - Subscription only: no API key, and no silent switch to a paid API, another provider or another voice.
 - A hit limit stops the job.
 - Success means a valid file on disk, not an exit code.
-- `grok --always-approve` runs only in a new, empty folder.
+- No flag that approves tools for you: if a CLI must ask about a tool, the job stops and you decide.
 - A person picks the voice and approves the result. A model's review is not approval.
 
 On Windows: run Python as `python` or `py -3`, find codex as `codex.exe` then `codex.cmd`, send prompts on stdin, and keep output in UTF-8 (the scripts do this). The scripts are written for Windows but have only been run on Linux.

@@ -27,7 +27,7 @@ The voice model is GPT Live (realtime `v3`). The `thread_model_reported` value i
 2. Send `initialize` with `capabilities.experimentalApi: true`, then the `initialized` notification.
 3. `account/read`: stop unless `account.type == "chatgpt"`.
 4. `thread/realtime/listVoices`: stop if the requested voice is not in `voices.v3`.
-5. `thread/start` with `ephemeral: true`, `approvalPolicy: "never"`, `sandbox: "read-only"`.
+5. `thread/start` with `ephemeral: true`, `approvalPolicy: "on-request"`, `sandbox: "read-only"`. Narration needs no tool, so the client answers every approval request the server sends (`item/commandExecution/requestApproval`, `item/fileChange/requestApproval`: `decision: "decline"`; `item/permissions/requestApproval`: an empty `permissions`; `mcpServer/elicitation/request`: `action: "decline"`) and never approves one. Use no policy that turns approval requests off, and not `"untrusted"`, which current Codex no longer accepts.
 6. In headless Chromium, make an `RTCPeerConnection` with a data channel named `oai-events`, a silent local audio track, and an SDP offer.
 7. `thread/realtime/start` with `outputModality: "audio"`, `version: "v3"`, `transport: {type: "webrtc", sdp: <offer>}`, the `voice`, and a developer instruction that says to read the given text aloud exactly and nothing else. Apply the SDP answer from the `thread/realtime/sdp` notification.
 8. Optional: `thread/realtime/appendText` with delivery notes. Then `thread/realtime/appendSpeech` with the line to read.
