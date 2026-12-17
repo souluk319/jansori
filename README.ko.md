@@ -1,6 +1,6 @@
 <div align="center">
 
-# Jansori
+<img src="assets/logo-stacked.png" alt="Jansori" width="320">
 
 **짧은 대화 먼저. 그다음, 코딩 에이전트가 끝까지 해낼 수 있는 프로젝트.**
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Jansori
+<img src="assets/logo-stacked.png" alt="Jansori" width="320">
 
 **A short conversation first. Then a project your coding agents can actually finish.**
 
