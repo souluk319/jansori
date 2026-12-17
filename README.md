@@ -4,7 +4,7 @@
 
 **A short conversation first. Then a project your coding agents can actually finish.**
 
-An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation Jansori sets up the project, picks the tools it needs without piling on duplicates, and teaches your agents to make images, video and narration with the CLIs you already pay for. For a project already under way, it reviews the agent setup and redesigns it.
+An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation Jansori sets up the project, picks the tools it needs without piling on duplicates, and teaches your agents to produce finished films and illustrated pages with the CLIs you already pay for. For a project already under way, it reviews the agent setup and redesigns it.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2Fplugins%2Fjansori%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](plugins/jansori/.claude-plugin/plugin.json)
@@ -26,7 +26,7 @@ Coding agents are only as good as the context you hand them. Three things go wro
 
 - **The agent guesses.** A new project starts with an empty folder and a one-line prompt, so the agent guesses your stack, your taste and what "done" means, and you spend the next hour correcting it.
 - **Tools pile up.** New skills and plugins appear every day, many doing the same job. Install a few from social posts and your agents carry duplicates and extra context in every session.
-- **You explain the same thing every time.** Agents don't know how to make an image with grok, narration with codex or a video review with Gemini on your subscription, so you teach them again in every session.
+- **You explain the same thing every time.** Agents don't know how to turn a script into a finished film with grok and codex, or have Gemini review it, on your subscription, so you teach them again in every session.
 
 Jansori ("잔소리", Korean for the nagging that keeps you on track) fixes all three in one conversation, before any code is written.
 
@@ -36,7 +36,7 @@ Jansori ("잔소리", Korean for the nagging that keeps you on track) fixes all 
 | --- | --- | --- |
 | 1 | **Setup interview** | Your working style, goal and taste, an honest reality check against your machine, and a skeleton both agents read. |
 | 2 | **Skill research** | What you already have, what this project still needs, one tool per job, nothing installed without your yes. |
-| 3 | **Orchestration** (optional) | Media jobs routed to the codex, agy and grok CLIs you are signed in to, with the exact calls written into the project. |
+| 3 | **Orchestration** (optional) | One plan in, one finished film or page out, on the codex, agy and grok CLIs you are signed in to. The scripts are written into the project. |
 | 4 | **Resystem** (existing projects) | A review of the agent setup you already have, a cleaner redesign, and changes applied on a new branch only where you say yes. |
 
 The same habits run through all four:
@@ -107,7 +107,7 @@ flowchart LR
         S[Installed → needed<br/>one tool per job]
     end
     subgraph P3 [3 · Orchestration, optional]
-        O[codex · agy · grok<br/>signed in? which job where?]
+        O[codex · agy · grok<br/>signed in? which part where?]
     end
     F --> S --> O --> G{Preview<br/>tree + pipeline}
     G -- yes --> H["scaffold<br/>writes the skeleton"] --> I["verify<br/>loop/verify.sh"]
@@ -126,7 +126,7 @@ flowchart LR
 
 **3. Orchestration (optional)**
 
-5. If the project makes images, video, GIFs or narration, or reviews videos, Jansori checks which of `codex`, `agy` and `grok` you have and are signed in to, and asks which job goes where. Details in [Orchestration mode](#orchestration-mode).
+5. If the project produces films or illustrated pages, or reviews videos, Jansori checks which of `codex`, `agy` and `grok` you have and are signed in to, and asks which CLI does which part. Details in [Orchestration mode](#orchestration-mode).
 
 **Then it writes**
 
@@ -145,7 +145,7 @@ your-project/
 │   ├── user-profile.md       how you like to work
 │   ├── toolchain.md          tools, versions, commands, skill decisions
 │   ├── taste.md              look, feel, references
-│   └── orchestration.md      which media job goes to which CLI (if chosen)
+│   └── orchestration.md      which CLI does which part (if chosen)
 ├── specs/
 │   └── <topic>.md            one file per topic
 ├── .agents/skills/
@@ -160,23 +160,38 @@ The `existing-code` preset also drafts path rules in `.claude/rules/` and a proj
 
 ## Orchestration mode
 
-If you pay for ChatGPT, Gemini or Grok, their CLIs can make images, videos and narration on that subscription, with no API key. Agents just don't know how. `/jansori:orchestrate` (or step 5 of the interview) writes it down once:
+If you pay for ChatGPT, Gemini or Grok, their CLIs can do the work behind a finished film or page on that subscription, with no API key. Agents just don't know how to put it together. `/jansori:orchestrate` (or step 5 of the interview) writes it down once:
 
 1. **Check.** Which of `codex`, `agy` and `grok` are installed and signed in. It only runs their version and sign-in status commands, so it spends no quota, and it never reads or prints tokens or auth files.
-2. **Route.** Which job goes to which CLI, plus the narration voice, the output folder, and how many calls an agent may make before asking.
-3. **Write.** A `subscription-cli` project skill (exact calls, a check script, a generation script, narration and video-review scripts if you use them, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
+2. **Route.** Which CLI does which part, plus the narration voice, the output folder, and how many calls an agent may make before asking.
+3. **Write.** A `subscription-cli` project skill (exact calls, a check script, the production script, narration and video-review scripts if you use them, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
+
+Then an agent writes a plan (scenes, script, voice) and runs one command:
+
+```mermaid
+flowchart LR
+  P["plan.json<br/>scenes + script"] --> V["Scene images, clips<br/>grok · codex · agy"] --> J["Join<br/>ffmpeg"]
+  P --> N["Narration<br/>codex"] --> J --> F["One finished piece<br/>.mp4 · .gif · .html"] --> R["Review<br/>agy, then you"]
+```
+
+```bash
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4 --dry-run  # counts the calls, spends nothing
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4  # or .gif, or .html for a page
+```
+
+**You get the finished piece, not the parts.** Generated images, clips and voice lines go inside the film or page and are then deleted. Jansori doesn't hand over a single picture, clip or recording. A scene can also use your own screenshot or clip. If a limit stops a run, finished parts wait in a private temporary folder for up to a day, so the next run makes only the rest.
 
 What works today, from the maintainer's own runs (2026-12-17):
 
-| Job | CLI | State |
+| Part | CLI | State |
 | --- | --- | --- |
-| Image | grok | Verified with an approve-all flag that 0.9.2 removed; not yet run without it |
-| Video | grok | Same as image (not on free or X Basic tiers) |
-| GIF | grok video + ffmpeg | Verified on a grok video |
+| Joining into a film | produce.py | Verified on macOS with real grok parts, without narration. Film with narration, page and GIF: tested with stand-in CLIs |
+| Scene image | grok | Verified, no approve-all flag |
+| Scene clip | grok | Verified, no approve-all flag (not on free or X Basic tiers) |
 | Narration (GPT Live voice) | codex | Verified (script, below) |
 | Video review (watch and listen) | agy | Verified |
-| Image | codex, agy | Unverified: the call connects, but quota ran out before a saved file was seen |
-| Video | agy | Not available |
+| Scene image | codex, agy | Unverified: the call connects, but quota ran out before a saved file was seen |
+| Scene clip | agy | Not available |
 
 Narration runs through the codex app-server protocol and a WebRTC audio connection, so it needs Python, `numpy` and Playwright with Chromium. Jansori ships a finished script for it, and one for video review (blind watch-and-listen passes, then a script compare, with checks against false passes). It asks before installing anything.
 
@@ -184,7 +199,8 @@ Rules written into the project:
 
 - Subscription only: no API key, and no silent switch to a paid API, another provider or another voice.
 - A hit limit stops the job.
-- Success means a valid file on disk, not an exit code.
+- Parts stay inside the piece.
+- Success means a finished, valid file on disk, not an exit code.
 - No flag that approves tools for you: if a CLI must ask about a tool, the job stops and you decide.
 - A person picks the voice and approves the result. A model's review is not approval.
 
@@ -251,9 +267,9 @@ Safety rules:
 
 ## Under the hood
 
-The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call, the narration and video-review scripts, and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`); narration also needs `numpy` and Playwright with Chromium, and video review needs `ffmpeg`. The agent asks before installing any of them. Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
+The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the production, narration and video-review scripts, and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`); narration also needs `numpy` and Playwright with Chromium, and films and video review need `ffmpeg`. The agent asks before installing any of them. Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
-What it reads and sends: every tool that starts codex, agy or grok passes your environment with each variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. Your content leaves your machine only when you run a job, and only to that CLI's own service: a prompt, a narration line, or the video or audio being reviewed (copied first to a temporary folder under a neutral name). The one direct connection the plugin's code makes is the narration script's headless Chromium, which receives the voice over WebRTC from the address codex hands it; it loads no web page. The full privacy policy is in [PRIVACY.md](PRIVACY.md).
+What it reads and sends: every tool that starts codex, agy or grok passes your environment with each variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. Your content leaves your machine only when you run a job, and only to that CLI's own service: a scene prompt, a narration line, or the video or audio being reviewed (copied first to a temporary folder under a neutral name). The one direct connection the plugin's code makes is the narration script's headless Chromium, which receives the voice over WebRTC from the address codex hands it; it loads no web page. The full privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ## Roadmap
 
@@ -262,7 +278,7 @@ What it reads and sends: every tool that starts codex, agy or grok passes your e
 - [x] Taste stage and honest reality check
 - [x] Folder tree and pipeline preview before writing
 - [x] Skill research: check what is installed, no duplicate installs
-- [x] Orchestration: media jobs on your codex, agy and grok subscriptions
+- [x] Orchestration: one plan to one finished film or page on your codex, agy and grok subscriptions
 - [x] Resystem: review and redesign the agent setup of an existing project, on a new branch
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
