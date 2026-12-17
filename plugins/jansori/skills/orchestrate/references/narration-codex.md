@@ -1,6 +1,6 @@
 # Narration with codex (GPT Live voice)
 
-A ChatGPT subscription login lets `codex` open a GPT Live voice session and save narration as a WAV file, with no API key. This is **not** a one-line `codex exec` call: it is the codex app-server's JSON-RPC protocol plus a WebRTC audio connection. Jansori ships a script that does all of this: `tools/narrate-codex.md` (installed as `narrate_codex.py`). This file is the recipe behind it, for reading and for fixing things when the protocol changes.
+A ChatGPT subscription login lets `codex` open a GPT Live voice session and voice the scenes of a film or page, with no API key. This is **not** a one-line `codex exec` call: it is the codex app-server's JSON-RPC protocol plus a WebRTC audio connection. Jansori ships a script that does all of this: `tools/narrate-codex.md` (installed as `narrate_codex.py`), which `produce.py` calls. The lines are working parts: they are joined into the finished piece and then deleted. This file is the recipe behind it, for reading and for fixing things when the protocol changes.
 
 Recorded in the user's own production work: first recording 2026-12-09, last success 2026-12-16 with codex-cli 0.177.4, on a ChatGPT Pro login. Other plans were not tested.
 
@@ -36,9 +36,9 @@ The voice model is GPT Live (realtime `v3`). The `thread_model_reported` value i
 11. Name the failure when it isn't done: never started speaking, stopped early, transcript mismatch, extra speech, or another scene's line mixed in. Retry at most twice in the same session with a note that re-anchors the exact text, then `thread/realtime/stop`.
 12. Before each line, let the session settle: drop audio and events until there is real silence, so the previous line can't bleed into the next.
 
-Write each WAV through a temp file and `os.replace`, as for every output.
+Each line is written to `produce.py`'s private work folder through a temp file and `os.replace`.
 
 ## Rules
 
 - When the subscription path fails or hits its limit, stop and report it. Never switch to another TTS, a paid API or another voice without the user's word.
-- A matching transcript means the words are right. It does not mean the delivery is good: the user listens before it ships.
+- A matching transcript means the words are right. It does not mean the delivery is good: the user listens to the finished piece before it ships.

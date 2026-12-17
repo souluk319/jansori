@@ -1,23 +1,21 @@
 # Narration
 
-Records narration with the codex subscription (GPT Live voice): one WAV per line, checked against the script and cut at a measured silence. Exit codes name each failure. The protocol and the rules behind it are in `../references/narration-codex.md`.
+Voices the scenes of a film or page with the codex subscription (GPT Live voice). `produce.py` calls it; each line is checked against the script, cut at a measured silence, joined into the finished piece, and then deleted. On its own it only lists the voices. The protocol and the rules behind it are in `../references/narration-codex.md`.
 
-How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.agents/skills/subscription-cli/scripts/narrate_codex.py` in the user's project.
+How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.agents/skills/subscription-cli/scripts/narrate_codex.py` in the user's project, next to `produce.py`.
 
 Needs Python 3, `numpy`, and Playwright with Chromium (`pip install numpy playwright`, then `playwright install chromium`). Installing them is the user's call: name them and ask first. `--list-voices` needs only codex. Every recorded line spends codex quota.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `30b571ab07ddc538f31affe8635f37269205bbb056194a072b6cab2a44a832d9`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `db43b57dc67da67733c954ad036cdaeefce4c274fdc40b645bfef869d2d8b1d9`
 
 ```python
-"""Jansori narration: codex subscription (GPT Live voice) -> one WAV per line, with no API key.
+"""Jansori narration: codex subscription (GPT Live voice), with no API key. The voice half of produce.py.
 
-  python3 narrate_codex.py --list-voices
-  python3 narrate_codex.py --text "The line to read." --out narration/intro.wav [--direction "calm, slow"]
-  python3 narrate_codex.py --scenes scenes.json --out-dir narration [--only s01,s03] [--voice haetsal]
+  python3 narrate_codex.py --list-voices      # the only thing it does on its own; spends no quota
 
---scenes takes {"voice": "haetsal", "scenes": [{"id": "s01", "text": "...", "direction": "..."}]}
-(voice and direction optional; a bare list of scenes works too). Batch runs keep one voice
-session and record one scene at a time, to <out-dir>/<id>.wav.
+produce.py calls record() to voice the scenes of a film or page. Each line is a working part in
+produce.py's private temporary folder, joined into the finished piece and then deleted; this
+script does not make recordings on its own. One voice session records one scene at a time.
 
 How it works: `codex app-server --stdio` (JSON-RPC, one object per line) opens a realtime v3
 voice session; an isolated headless Chromium page receives it over WebRTC and records only the
@@ -39,7 +37,7 @@ Rules implemented here
     (12), stopped early (13), extra words (14), another scene's line mixed in (15). Content
     failures are retried in the same voice session with a re-anchoring note; a paraphrase is
     never accepted.
-  * Existing WAVs are kept unless --overwrite. A WAV is written to a temp file, read back and
+  * Lines already recorded for the same piece are kept. A WAV is written to a temp file, read back and
     atomically replaced, so a failed retry never damages the previous good file.
   * The scenes file is fingerprinted at start; if it changes during the run, the run stops (exit 2).
   * A matching transcript means the words are right, not that the delivery is good: a person
@@ -618,14 +616,12 @@ def load_scenes(path: Path) -> tuple[list[dict], str | None, str]:
     return scenes, voice, hashlib.sha256(raw).hexdigest()
 
 
-def main() -> int:
+def record(argv: list[str]) -> int:
+    """Called by produce.py with its own work folder as --out-dir."""
     utf8_stdio()
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--text", help="single line to read")
-    ap.add_argument("--out", help="WAV path for --text")
-    ap.add_argument("--direction", help="delivery note for --text (not read aloud)")
-    ap.add_argument("--scenes", help="scenes JSON for a batch")
-    ap.add_argument("--out-dir", help="folder for the batch WAVs")
+    ap = argparse.ArgumentParser(prog="record")
+    ap.add_argument("--scenes", help="scenes JSON")
+    ap.add_argument("--out-dir", help="produce.py's work folder")
     ap.add_argument("--only", help="comma-separated scene ids (default: all)")
     ap.add_argument("--voice", help="v3 voice (default: the scenes file's voice, else haetsal)")
     ap.add_argument("--lang", choices=("auto", "ko", "en"), default="auto",
@@ -641,27 +637,15 @@ def main() -> int:
                     help="extra attempts per line after a content failure (codes 10,12,13,14,15); the old WAV stays until one succeeds")
     ap.add_argument("--list-voices", action="store_true")
     ap.add_argument("--debug-dump", help="write every realtime notification and data-channel event to this JSON file")
-    a = ap.parse_args()
-
-    single = a.text is not None
-    if a.list_voices and (single or a.scenes):
-        ap.error("--list-voices cannot be combined with recording")
-    if not a.list_voices:
-        if single == bool(a.scenes):
-            ap.error("give either --text with --out, or --scenes with --out-dir")
-        if single and (not a.out or a.out_dir or a.only or Path(a.out).suffix.lower() != ".wav"):
-            ap.error("use --out <file.wav> with --text")
-        if not single and (not a.out_dir or a.out or a.direction is not None):
-            ap.error("use --out-dir with --scenes; put directions in the scenes file")
+    a = ap.parse_args(argv)
+    if not a.list_voices and not (a.scenes and a.out_dir):
+        ap.error("--scenes and --out-dir are needed")
 
     jobs: list[dict] = []
     all_texts: dict[str, str] = {}
     scenes_path = fingerprint = None
     file_voice = None
-    if single:
-        jobs.append({"scene_id": Path(a.out).stem, "text": a.text.strip(), "direction": a.direction,
-                     "out": Path(a.out).resolve()})
-    elif a.scenes:
+    if not a.list_voices:
         scenes_path = Path(a.scenes).resolve()
         try:
             scenes, file_voice, fingerprint = load_scenes(scenes_path)
@@ -678,8 +662,6 @@ def main() -> int:
             jobs.append({**s, "out": out_dir / f"{s['scene_id']}.wav"})
         all_texts = {s["scene_id"]: s["text"] for s in scenes}
     voice = a.voice or file_voice or "haetsal"
-    if single:
-        all_texts = {jobs[0]["scene_id"]: jobs[0]["text"]}
     instruction = None
     if a.instruction_file:
         instruction = Path(a.instruction_file).read_text(encoding="utf-8").strip()
@@ -765,7 +747,7 @@ def main() -> int:
         if a.debug_dump:
             Path(a.debug_dump).write_text(json.dumps(sess.debug, ensure_ascii=False, indent=1), encoding="utf-8")
         if not a.list_voices:
-            log_dir = Path(a.out_dir) if a.out_dir else Path(a.out).resolve().parent
+            log_dir = Path(a.out_dir)
             log_path = log_dir / "tts_log.jsonl"
             try:
                 log_dir.mkdir(parents=True, exist_ok=True)
@@ -775,6 +757,14 @@ def main() -> int:
             except OSError:
                 pass
     return rc
+
+
+def main() -> int:
+    utf8_stdio()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--list-voices", action="store_true", required=True)
+    ap.parse_args()
+    return record(["--list-voices"])
 
 
 if __name__ == "__main__":
