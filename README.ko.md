@@ -215,4 +215,4 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 
 ## 라이선스
 
-[MIT](LICENSE) © Kugnus
+[MIT](LICENSE) © [Kugnus](https://kugnus.com)

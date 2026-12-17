@@ -215,4 +215,4 @@ Issues and pull requests are welcome. The plugin itself lives in `plugins/jansor
 
 ## License
 
-[MIT](LICENSE) © Kugnus
+[MIT](LICENSE) © [Kugnus](https://kugnus.com)
