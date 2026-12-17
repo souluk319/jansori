@@ -164,16 +164,32 @@ ChatGPT, Gemini, Grok을 구독 중이면 각 CLI로 API 키 없이 그 구독�
 
 1. **확인.** `codex`, `agy`, `grok` 중 무엇이 깔려 있고 로그인돼 있는지. 버전과 로그인 상태 명령만 실행하니 한도를 쓰지 않고, 토큰이나 인증 파일은 읽지도 출력하지도 않습니다.
 2. **배정.** 어떤 일을 어느 CLI에 맡길지, 나레이션 목소리, 출력 폴더, 에이전트가 몇 번까지 묻지 않고 호출해도 되는지.
-3. **작성.** `subscription-cli` 프로젝트 스킬(정확한 호출법, 확인 스크립트, 생성 스크립트, 쓰는 경우 나레이션·영상 검수 스크립트, 안전 규칙), `context/orchestration.md` 담당표, `AGENTS.md` 규칙 한 줄.
+3. **작성.** `subscription-cli` 프로젝트 스킬(정확한 호출법, 확인 스크립트, 생성 스크립트, 쓰는 경우 나레이션·완성본 제작·영상 검수 스크립트, 안전 규칙), `context/orchestration.md` 담당표, `AGENTS.md` 규칙 한 줄.
+
+**영상이나 페이지를 통째로.** `produce.py`에 계획 하나(장면, 대본, 목소리)를 넣으면 조각을 만들고 조립해서 완성본 하나를 줍니다.
+
+```mermaid
+flowchart LR
+  P["plan.json<br/>장면 + 대본"] --> V["장면 이미지, 클립<br/>grok · codex · agy, 또는 내 파일"] --> J["조립<br/>ffmpeg"]
+  P --> N["나레이션<br/>codex"] --> J --> F["완성본 하나<br/>.mp4 · .gif · .html"] --> R["검수<br/>agy, 그다음 사람"]
+```
+
+```bash
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4 --dry-run  # 호출 횟수만 세고 한도는 안 씀
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4            # .gif, 페이지는 .html
+```
+
+여기서 만든 조각은 완성되면 지워집니다. 이미지, 클립, 녹음을 남기고 싶으면 따로 만들어서 계획에 넣으세요. 한도에 걸려 멈추면 끝난 조각은 비공개 임시 폴더에 최대 하루 남아서, 다음 실행은 나머지만 만듭니다.
 
 지금 되는 것 (메인테이너가 직접 돌려 본 기록, 2026-12-17):
 
 | 작업 | CLI | 상태 |
 | --- | --- | --- |
-| 이미지 | grok | 전부 승인 플래그로 검증됨, 0.9.2에서 그 플래그를 뺀 뒤로는 아직 안 돌려 봄 |
-| 영상 | grok | 이미지와 같음 (무료·X Basic 등급은 안 됨) |
+| 이미지 | grok | 검증됨, 전부 승인 플래그 없이 |
+| 영상 | grok | 검증됨, 전부 승인 플래그 없이 (무료·X Basic 등급은 안 됨) |
 | GIF | grok 영상 + ffmpeg | grok 영상으로 검증됨 |
 | 나레이션 (GPT Live 음성) | codex | 검증됨 (스크립트, 아래) |
+| 완성된 영상 | produce.py | 실제 grok 결과물로 macOS에서 검증됨(나레이션 없이). 나레이션 있는 영상, 페이지, GIF는 가짜 CLI로 테스트함 |
 | 영상 검수 (보고 듣기) | agy | 검증됨 |
 | 이미지 | codex, agy | 미검증: 호출은 되지만 한도가 끝나 저장된 파일을 아직 못 봤음 |
 | 영상 | agy | 지원 안 함 |
@@ -251,7 +267,7 @@ warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with 
 
 ## 내부 동작
 
-플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 도구들(골격 검사, 스킬 연결, 구독 CLI 확인, 생성 호출, 나레이션·영상 검수 스크립트, 읽기 전용 하네스 점검)은 마크다운 안의 코드로 들어 있습니다. 에이전트가 이 코드를 내 프로젝트(`.jansori/tools/`, 또는 `subscription-cli` 스킬의 `scripts/`)에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(`python3`, `python`, `py -3` 중 하나). 나레이션은 `numpy`와 Playwright Chromium, 영상 검수는 `ffmpeg`도 필요하고, 에이전트가 설치 전에 묻습니다. Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
+플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 도구들(골격 검사, 스킬 연결, 구독 CLI 확인, 생성 호출, 나레이션·완성본 제작·영상 검수 스크립트, 읽기 전용 하네스 점검)은 마크다운 안의 코드로 들어 있습니다. 에이전트가 이 코드를 내 프로젝트(`.jansori/tools/`, 또는 `subscription-cli` 스킬의 `scripts/`)에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(`python3`, `python`, `py -3` 중 하나). 나레이션은 `numpy`와 Playwright Chromium, 완성본 제작과 영상 검수는 `ffmpeg`도 필요하고, 에이전트가 설치 전에 묻습니다. Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
 
 읽고 보내는 것: codex, agy, grok을 실행하는 도구는 모두 환경 변수를 넘길 때 이름이 `_API_KEY`로 끝나는 변수를 뺍니다. 그래야 각 CLI가 구독 로그인을 씁니다. 키를 출력하거나 저장하거나 보내지 않습니다. 내 내용은 작업을 실행할 때만, 그 CLI의 서비스로만 나갑니다: 프롬프트, 나레이션 문장, 검수할 영상이나 오디오(먼저 중립적인 이름으로 임시 폴더에 복사)입니다. 플러그인 코드가 직접 여는 연결은 나레이션 스크립트의 헤드리스 Chromium 하나뿐이고, codex가 넘겨준 주소에서 WebRTC로 음성을 받습니다. 웹페이지는 열지 않습니다. 전체 개인정보 처리방침은 [PRIVACY.md](PRIVACY.md)(영문)에 있습니다.
 
@@ -262,7 +278,7 @@ warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with 
 - [x] 취향 단계와 솔직한 현실 점검
 - [x] 쓰기 전 폴더 트리와 파이프라인 미리보기
 - [x] 스킬 리서치: 설치된 것부터 확인, 중복 설치 방지
-- [x] 오케스트레이션: codex, agy, grok 구독으로 미디어 작업
+- [x] 오케스트레이션: codex, agy, grok 구독으로 미디어 작업, 영상·페이지 통째로 만들기
 - [x] 리시스템: 진행 중인 프로젝트의 에이전트 세팅을 점검하고 새 브랜치에서 재설계
 - [ ] `autonomous` 프리셋: 멈춤 조건과 안전장치를 갖춘 랄프식 루프로 계획을 끝까지 실행
 - [ ] `multi-agent` 프리셋: 워크트리, 파일 담당, PR 템플릿, 다른 에이전트의 리뷰 등 GitHub 협업 규칙

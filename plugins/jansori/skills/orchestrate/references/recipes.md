@@ -1,13 +1,15 @@
 # Subscription CLI recipes
 
-How to call `codex`, `agy` (Antigravity, Gemini) and `grok` that the user is already signed in to, so the work runs on their subscription with no API key. Source: the user's own tested notes, checked on 2026-12-17 with agy 1.5.32, codex-cli 0.178.0 and grok 1.0.112. Versions change: when a call stops working, check `--help` before changing anything else.
+How to call `codex`, `agy` (Antigravity, Gemini) and `grok` that the user is already signed in to, so the work runs on their subscription with no API key. Source: the user's own tested notes, checked on 2026-12-17 with agy 1.5.32, codex-cli 0.178.0, and grok 1.0.112 and 1.0.100. Versions change: when a call stops working, check `--help` before changing anything else.
 
 ## What works (as of 2026-12-17)
 
 | Provider | Job | State |
 | --- | --- | --- |
-| grok | Image | **Verified with an approve-all flag that is no longer used**: 1024x1024 JPG saved in the given folder (about 52 s). Not yet run with the current call |
-| grok | Video | **Verified with an approve-all flag that is no longer used**: 6 s, 480x480, H.264 + AAC, saved in the given folder (about 122 s). Not yet run with the current call |
+| grok | Image | **Verified** with the current call, no approve-all flag, run through `produce.py` (grok 1.0.100, macOS): 3:2 picture |
+| produce.py | Film | **Verified** without narration on macOS with a real grok sign-in: one image and one clip joined into an 11 s MP4 with the clip's sound. With narration: tested with stand-in CLIs only |
+| produce.py | Page, GIF | Tested with stand-in CLIs and real ffmpeg on Linux |
+| grok | Video | **Verified** with the current call, no approve-all flag, run through `produce.py` (grok 1.0.100, macOS): 8 s, 16:9, with sound. An earlier run gave 6 s at 480x480, so don't count on a length or shape |
 | codex | Narration (GPT Live voice) | **Verified** in production with a subscription login: `narration-codex.md` |
 | codex | Image | Call connects; file saving **unverified** (usage limit hit during testing) |
 | agy | Audio-visual review of an MP4 | **Verified** in use: `review-agy.md` |
@@ -30,7 +32,7 @@ Subscription limits still apply when a CLI is called this way. Report a hit limi
 8. Force UTF-8 output in Python (`sys.stdout.reconfigure(encoding="utf-8")`). On Windows the default code page (for example cp949) raises `UnicodeEncodeError` on CLI logs.
 9. Never read, print, copy or store tokens, auth files or keyring entries. A sign-in check uses the CLI's own status command only.
 
-`scripts/generate.py` (from `../tools/generate.md`) follows all of these for image and video; `narrate_codex.py` and `review_video.py` (from `../tools/narrate-codex.md` and `../tools/review-video.md`) follow them for narration and review.
+`scripts/generate.py` (from `../tools/generate.md`) follows all of these for image and video; `produce.py` (from `../tools/produce.md`) follows them for finished pieces; `narrate_codex.py` and `review_video.py` (from `../tools/narrate-codex.md` and `../tools/review-video.md`) follow them for narration and review.
 
 ## Sign-in checks (read-only, no quota)
 
@@ -71,6 +73,26 @@ Never add a flag, mode or setting that approves tools for the user (approve-all,
 **codex** runs in its `workspace-write` sandbox limited to the output folder (`-C <out_dir>`), with the user's own approval settings; no approval flag is passed.
 
 The task text for generation says: use your image (or video) generation tool, save the file in `<out_dir>` (absolute path), do not draw it with code instead, and if you cannot use the tool, only say why.
+
+## Finished film or page
+
+`scripts/produce.py` takes one plan and makes one finished piece: `.mp4`, silent `.gif`, or one `.html` page with everything inside. Use it when the user wants the whole thing; use `generate.py` and `narrate_codex.py` for single files.
+
+```json
+{"title": "Meet Lumen", "size": "1280x720", "fit": "cover", "voice": "haetsal",
+ "scenes": [
+  {"id": "s01", "visual": {"make": "video", "by": "grok", "prompt": "..."}, "text": "The spoken line.", "direction": "calm, slow"},
+  {"id": "s02", "visual": {"file": "assets/screen.png"}, "text": "The next line.", "seconds": 4}
+ ]}
+```
+
+- `visual` is made (`make`: image or video; `by`: codex, agy or grok; only grok makes video) or is an existing `file`, relative to the plan.
+- `text` is spoken in a film and written on a page. `"read_aloud": true` adds the narration to a page too.
+- A film needs at least two scenes. A page needs a title and text in every scene.
+- A scene lasts as long as its `seconds`, its clip or its narration needs. Narration replaces the clip's own sound.
+- `"fit": "contain"` (default) keeps the whole picture, with black bars where it doesn't reach the frame. `"cover"` fills the frame and cuts the edges. CLIs choose their own shape (grok gave 3:2 pictures and 16:9 clips), so use `cover` for full-frame films, and `contain` for screenshots or anything with text near the edge.
+
+Parts are made in a private temporary folder and deleted when the piece is finished, so changing one scene later makes every generated part again. To keep a picture or clip for reuse, make it with `generate.py` first and name it as the scene's `file`. If a run stops halfway, finished parts stay for up to a day and the next run of the same plan makes only the rest; `--discard` deletes them at once.
 
 ## Where files end up
 

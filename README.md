@@ -164,16 +164,32 @@ If you pay for ChatGPT, Gemini or Grok, their CLIs can make images, videos and n
 
 1. **Check.** Which of `codex`, `agy` and `grok` are installed and signed in. It only runs their version and sign-in status commands, so it spends no quota, and it never reads or prints tokens or auth files.
 2. **Route.** Which job goes to which CLI, plus the narration voice, the output folder, and how many calls an agent may make before asking.
-3. **Write.** A `subscription-cli` project skill (exact calls, a check script, a generation script, narration and video-review scripts if you use them, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
+3. **Write.** A `subscription-cli` project skill (exact calls, a check script, a generation script, narration, finished-film and video-review scripts if you use them, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
+
+**A whole film or page in one go.** `produce.py` takes one plan (scenes, script, voice), makes the parts, joins them and gives you one finished file:
+
+```mermaid
+flowchart LR
+  P["plan.json<br/>scenes + script"] --> V["Scene images, clips<br/>grok · codex · agy, or your own files"] --> J["Join<br/>ffmpeg"]
+  P --> N["Narration<br/>codex"] --> J --> F["One finished piece<br/>.mp4 · .gif · .html"] --> R["Review<br/>agy, then you"]
+```
+
+```bash
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4 --dry-run  # counts the calls, spends nothing
+python3 .agents/skills/subscription-cli/scripts/produce.py plan.json --out intro.mp4            # or .gif, or .html for a page
+```
+
+Its parts are deleted once the piece is finished. To keep a picture, clip or recording, make it on its own and use it in the plan. If a limit stops a run, finished parts wait in a private temporary folder for up to a day, so the next run makes only the rest.
 
 What works today, from the maintainer's own runs (2026-12-17):
 
 | Job | CLI | State |
 | --- | --- | --- |
-| Image | grok | Verified with an approve-all flag that 0.9.2 removed; not yet run without it |
-| Video | grok | Same as image (not on free or X Basic tiers) |
+| Image | grok | Verified, no approve-all flag |
+| Video | grok | Verified, no approve-all flag (not on free or X Basic tiers) |
 | GIF | grok video + ffmpeg | Verified on a grok video |
 | Narration (GPT Live voice) | codex | Verified (script, below) |
+| Finished film | produce.py | Verified on macOS with real grok parts, without narration. With narration, and for pages and GIFs: tested with stand-in CLIs |
 | Video review (watch and listen) | agy | Verified |
 | Image | codex, agy | Unverified: the call connects, but quota ran out before a saved file was seen |
 | Video | agy | Not available |
@@ -251,7 +267,7 @@ Safety rules:
 
 ## Under the hood
 
-The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call, the narration and video-review scripts, and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`); narration also needs `numpy` and Playwright with Chromium, and video review needs `ffmpeg`. The agent asks before installing any of them. Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
+The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call, the narration, finished-film and video-review scripts, and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`); narration also needs `numpy` and Playwright with Chromium, and finished films and video review need `ffmpeg`. The agent asks before installing any of them. Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
 What it reads and sends: every tool that starts codex, agy or grok passes your environment with each variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. Your content leaves your machine only when you run a job, and only to that CLI's own service: a prompt, a narration line, or the video or audio being reviewed (copied first to a temporary folder under a neutral name). The one direct connection the plugin's code makes is the narration script's headless Chromium, which receives the voice over WebRTC from the address codex hands it; it loads no web page. The full privacy policy is in [PRIVACY.md](PRIVACY.md).
 
@@ -262,7 +278,7 @@ What it reads and sends: every tool that starts codex, agy or grok passes your e
 - [x] Taste stage and honest reality check
 - [x] Folder tree and pipeline preview before writing
 - [x] Skill research: check what is installed, no duplicate installs
-- [x] Orchestration: media jobs on your codex, agy and grok subscriptions
+- [x] Orchestration: media jobs, and whole films or pages, on your codex, agy and grok subscriptions
 - [x] Resystem: review and redesign the agent setup of an existing project, on a new branch
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
