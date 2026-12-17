@@ -234,6 +234,8 @@ Safety rules:
 
 The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`). Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
+What it reads and sends: the subscription CLI check and the generation call pass your environment to the codex, agy or grok process with every variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. None of the plugin's code opens a network connection itself. Your content leaves your machine only as a job's prompt, which the codex, agy or grok CLI sends to its own service when you run that job.
+
 ## Roadmap
 
 - [x] Setup interview, scaffold, verify, reviewer
