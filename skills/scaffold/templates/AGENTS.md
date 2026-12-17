@@ -21,6 +21,11 @@ Specs: `specs/` (source of truth for what to build). Do not change specs without
 
 ## Working with this user
 {{working_style_summary}}
+Taste and look: see `context/taste.md` before any user-facing change.
+
+## Known limits (from the reality check)
+{{known_limits}}
+- Do not start parallel agents or heavy jobs side by side unless this section allows it.
 
 ## Rules
 {{rules_from_interview}}

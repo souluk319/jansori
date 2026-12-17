@@ -31,6 +31,11 @@ if os.path.isfile(p("AGENTS.md")):
 if os.path.isfile(p("loop/verify.sh")) and not os.access(p("loop/verify.sh"), os.X_OK):
     errors.append("loop/verify.sh is not executable (chmod +x)")
 
+if not os.path.isfile(p("context", "taste.md")):
+    warnings.append("no context/taste.md (taste from the interview is not recorded)")
+if os.path.isfile(p("AGENTS.md")) and "Known limits" not in read(p("AGENTS.md")):
+    warnings.append("AGENTS.md has no Known limits section (reality check not recorded)")
+
 specs = p("specs")
 if not os.path.isdir(specs) or not [f for f in os.listdir(specs) if f.endswith(".md")]:
     errors.append("specs/ has no .md spec")

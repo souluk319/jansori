@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Start here to set up a project's AI agent harness through conversation. Use when the user wants to start a new project or onboard an existing one for Claude Code or Codex, asks for AGENTS.md / CLAUDE.md / starter skills / rules, or says "jansori", "잔소리", "setup kit", "harness setup". Runs a light one-question-at-a-time chat about their working style and goal, then hands off to scaffold. Skip for a one-off coding question.
+description: Start here to set up a project's AI agent harness through conversation. Use when the user wants to start a new project or onboard an existing one for Claude Code or Codex, asks for AGENTS.md / CLAUDE.md / starter skills / rules, or says "jansori", "잔소리", "setup kit", "harness setup". Runs a light one-question-at-a-time chat about their working style, goal and taste, checks the plan honestly against their machine and known blockers, then hands off to scaffold. Skip for a one-off coding question.
 ---
 
 # Jansori interview
@@ -16,7 +16,8 @@ The goal is a starter skeleton that is small, true to what the user said, and re
 4. **Don't over-read.** When you sum up an answer, use the user's own words. If you infer something, say it is your guess and ask.
 5. **Save as you go.** After each stage, write what you learned to `.jansori/answers.md` in the project root (create it). If that file already exists when you start, read it, tell the user in one line where you left off, and continue from there.
 6. **Never install or change anything on the user's machine** during the interview. Recommendations are written down; installs happen only after an explicit yes, one item at a time.
-7. Keep the whole interview short: aim for 12–18 questions total. Skip any question the codebase or an earlier answer already answers.
+7. Keep it short, but not shallow: about 12–18 questions for tools, backends and existing code; 18–25 for creative work (web pages, games, apps with a UI, video, music), where taste decides most of the result. Skip any question the codebase or an earlier answer already answers.
+8. **Don't be a yes-man.** Your job is a project that actually gets finished. When the scope, the machine or a dependency makes something unlikely, say so plainly with the reason, then offer a smaller first version or another route. The user decides; you make sure they decide knowing the risks. Never hide a concern to keep the mood light.
 
 ## Stage 0 — Look before asking (silent)
 
@@ -47,12 +48,37 @@ Ask from `references/questions.md` § Stage 2 until you can fill these (write un
 
 Then split the goal into 1–5 topics. Each topic becomes one spec file later. Read the list back and get a yes.
 
-## Stage 3 — Pick a preset
+## Stage 3 — Taste: what it should feel like
 
-Read `references/presets.md`. Suggest the preset that fits what you heard, say why in one line, and let them pick. Record it under `## Preset`.
+What "good" means differs per person. Ask from `references/questions.md` § Stage 3 for the project type you found in Stage 2 (write under `## Taste`).
+- **Creative work** (web page, landing page, game, app UI, video, music, writing): go deep, 5–8 questions. Always get:
+  - 2–3 references they like (links, games, sites, artists), and one they dislike, and what exactly they like about each
+  - 3–5 mood words (e.g. calm, playful, premium, retro)
+  - the concrete look or feel: layout and density, colors, type, motion; or for games: genre, camera/view, controls, art style, session length, difficulty
+  - the audience's first impression they want in the first 5 seconds
+- **Tools, backends, infra, data**: 1–3 questions: code style, favorite / banned libraries, how they like errors and logs, CLI vs UI.
+- If there is existing work (a codebase, a design, a demo), show what you see in it and ask whether to keep that direction or change it. Don't assume the existing look is what they want.
+Read the taste back in 3–5 lines in their words and get a yes. This becomes `context/taste.md`.
+
+## Stage 4 — Reality check (be honest here)
+
+Now compare what they want with what they have. Follow `references/reality-check.md`.
+1. **Look at the machine (read-only, no installs).** OS, CPU cores, RAM, GPU and its memory, free disk. Use the commands in the reference file; if a command is missing or fails, ask one question instead of guessing.
+2. **Size the job:** small / medium / large, from the topics in Stage 2. Say in one line why.
+3. **Tell them, plainly:**
+   - what this machine can do well for this project
+   - where it will struggle, and at what point a GPU, more memory, a cloud service or a paid API is likely needed (for example local LLMs, model training, image/video generation, 3D rendering, big builds)
+   - whether to avoid running several agents or heavy tasks in parallel on this machine, and why
+   - technical blockers you can see now: accounts or API keys to get, paid services, app store / platform rules, licenses for assets or fonts, data they don't have yet, OS limits
+4. **If the scope doesn't fit,** say so and propose a smaller first version that does (what to keep, what to move to "later"). Let them pick: shrink, keep and accept the risk, or change the plan.
+Write everything under `## Reality check` in `.jansori/answers.md`. Label your estimates as estimates. These go into AGENTS.md "Known limits" and the top of IMPLEMENTATION_PLAN.md.
+
+## Stage 5 — Pick a preset
+
+Read `references/presets.md`. Suggest the preset that fits what you heard and what the reality check found (a small machine never gets a parallel setup), say why in one line, and let them pick. Record it under `## Preset`.
 Presets set defaults for what gets generated and how strict verification is; the user can override any item.
 
-## Stage 4 — Tools and skills
+## Stage 6 — Tools and skills
 
 Based on the stack and goal, recommend (write under `## Toolchain`):
 - CLI tools / runtimes needed (check which are already installed with `command -v`; only list missing ones)
@@ -61,7 +87,7 @@ Based on the stack and goal, recommend (write under `## Toolchain`):
 
 For each item ask install now / later / skip. Do not install anything yourself unless the user says yes to that item; show the exact command first.
 
-## Stage 5 — Hand off
+## Stage 7 — Hand off
 
-Summarize in at most 8 lines: goal, topics, preset, verify checks, files you are about to create. Ask: "Shall I write the skeleton?"
+Summarize in at most 10 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks, files you are about to create. Ask: "Shall I write the skeleton?"
 On yes, follow the `scaffold` skill (in this plugin, or `.agents/skills/scaffold` if installed for Codex).

@@ -20,3 +20,20 @@ Pick, reword to the persona, ask one at a time. Skip anything already known.
 - Any fixed choices? (language, framework, hosting, deadline)
 - Anything the agent must not touch? (folders, files, services)
 - If you had to split this into 2–5 parts, what would they be? (offer your own split as a suggestion)
+
+## Stage 3 — taste
+Creative work (pick 5–8, one at a time):
+- Show me 2–3 things you like that are close to this (sites, games, apps, artists). What exactly do you like in each?
+- And one you don't like? What puts you off?
+- Pick 3–5 words for how it should feel. (calm / playful / premium / retro / bold / cozy / minimal ...)
+- When someone opens it, what should they feel or understand in the first 5 seconds?
+- Web/app: dense and information-rich, or lots of space? Dark, light, or both? Any colors or fonts you love or hate? Motion: none, subtle, or showy?
+- Game: genre? 2D or 3D, and what view (top-down, side, first person)? Controls (keyboard, mouse, touch, pad)? How long is one session? Hard and punishing, or relaxed?
+- Game/art: art style? (pixel, low-poly, hand-drawn, realistic ...) Do you have assets, or should we use free ones / placeholders?
+- Sound: does it need music or sound effects? Do you have them?
+- Who is it for, and what would make them share it?
+
+Tools, backends, data (pick 1–3):
+- Any libraries or frameworks you love or refuse to use?
+- How do you like code to read: short and clever, or plain and explicit?
+- Errors and logs: quiet, or loud and detailed?

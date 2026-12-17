@@ -44,6 +44,6 @@ Keep `version` out of `marketplace.json`.
 claude --plugin-dir /path/to/jansori
 ```
 
-## v0.1 scope
-Presets: `solo-fast`, `existing-code`. Planned later: autonomous loop (Ralph-style), multi-agent GitHub rules.
+## Scope (v0.2)
+Presets: `solo-fast`, `existing-code`. v0.2 adds a taste stage (deeper for web pages and games) and an honest reality check of scope against your machine and known blockers. Planned later: autonomous loop (Ralph-style), multi-agent GitHub rules.
 The interview tone lives in `skills/interview/references/persona.md`; replace that file to change the voice.

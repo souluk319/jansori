@@ -15,6 +15,7 @@ Templates live in `templates/` next to this file. Scripts live in `scripts/`.
    - Use the user's words for goals and rules. Do not invent requirements, commands or tools they did not agree to.
    - If a value is unknown, write `TODO(ask): <what is missing>` instead of guessing.
    - Write in the language chosen for instruction files.
+   - Put the reality check's limits in AGENTS.md "Known limits" and its risks at the top of `IMPLEMENTATION_PLAN.md`; if a risk is a blocker, make resolving it the first plan item.
    - Keep `AGENTS.md` under ~150 lines: commands, rules, map. Status and progress never go in it; they go in `IMPLEMENTATION_PLAN.md`.
 4. **Project skills.** Create `.agents/skills/` as the one real location (Codex reads it). For each skill, link it into `.claude/skills/` so Claude Code reads the same files:
    `bash <this skill dir>/scripts/link_skills.sh <project root>`
@@ -33,6 +34,7 @@ Do not commit, push, or install anything as part of scaffolding unless the user 
 | `CLAUDE.md` | yes | yes | `CLAUDE.md` |
 | `context/user-profile.md` | yes | yes | `user-profile.md` |
 | `context/toolchain.md` | yes | yes | `toolchain.md` |
+| `context/taste.md` | yes | yes | `taste.md` |
 | `specs/<topic>.md` (one per topic) | yes | yes | `spec.md` |
 | `IMPLEMENTATION_PLAN.md` | yes | yes | `IMPLEMENTATION_PLAN.md` |
 | `.agents/skills/verify/SKILL.md` (+ link) | yes | yes | `skill-verify.md` |
