@@ -54,6 +54,8 @@ claude plugin marketplace add souluk319/jansori
 claude plugin install jansori@kugnus
 ```
 
+> 현재 오케스트레이션의 멀티미디어 생성·출력 기능은 Claude 공식 마켓플레이스에서 승인되지 않았습니다. 이 기능을 쓰려면 위 두 줄로 개인 마켓플레이스(`kugnus`)에서 설치해야 합니다.
+
 프로젝트 폴더에서 Claude Code를 열고 실행하세요.
 
 ```text
@@ -159,6 +161,8 @@ your-project/
 `existing-code` 프리셋은 `.claude/rules/` 경로 규칙과 `AGENTS.md`의 프로젝트 지도도 초안으로 만듭니다.
 
 ## 오케스트레이션 모드
+
+> 현재 이 기능은 Claude 공식 마켓플레이스에서 승인되지 않았습니다. 쓰려면 [설치](#설치)처럼 개인 마켓플레이스(`kugnus`)에서 설치해야 합니다.
 
 ChatGPT, Gemini, Grok을 구독 중이면 각 CLI로 API 키 없이 그 구독으로 이미지, 영상, 나레이션을 만들 수 있습니다. 에이전트가 그 방법을 모를 뿐이죠. `/jansori:orchestrate`(또는 인터뷰 5단계)가 한 번 적어 둡니다.
 
