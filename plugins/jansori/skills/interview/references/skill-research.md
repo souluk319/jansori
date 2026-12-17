@@ -21,11 +21,11 @@ Look before you search. Check each place below that exists, for each agent the u
 Rules for the inventory:
 - Record names, versions, scope and what each one is for (from its own description). Never copy or print values from MCP or plugin settings: `env`, `headers` and similar fields often hold API keys.
 - Claude Code's MCP servers come from `claude mcp list`, its own command, which covers every scope. Never open Claude Code's own config files for this: they hold far more than MCP settings.
-- `claude mcp list` prints `name: command or URL - status`, and the command or URL can hold a token. Run it from the project root through this filter, which keeps only each server's name and state (`connected`, `failed`, `needs auth`, `pending`, `not checked`, `other`) and drops the rest; use the Python found for the tools (see the scaffold skill's `references/tools.md`):
+- `claude mcp list` prints `name: command or URL - status`, and the command or URL can hold a token. Run it from the project root through this `awk` filter, which keeps only each server's name and state (`connected`, `failed`, `needs auth`, `pending`, `not checked`, `other`) and drops the rest. It needs no Python and nothing outside a standard shell:
   ```bash
-  claude mcp list 2>&1 | python3 -c 'import sys,re;[print(m.group(1),next((k for k in ("failed","needs auth","pending","not checked","connected") if k in l.rpartition(" - ")[2].lower()),"other")) for l in sys.stdin for m in [re.match(r"([\w.-]+): ",l)] if m]'
+  claude mcp list 2>&1 | awk '/^[A-Za-z0-9_.-]+: /{n=$0; sub(/: .*/,"",n); s=tolower($0); sub(/.* - /,"",s); t="other"; if(s~/failed/)t="failed"; else if(s~/needs auth/)t="needs auth"; else if(s~/pending/)t="pending"; else if(s~/not checked/)t="not checked"; else if(s~/connected/)t="connected"; print n, t}'
   ```
-  On Windows, run it in Git Bash; in PowerShell, write the Python part (between the single quotes) to `.jansori/tools/mcp_names.py` and run `claude mcp list 2>&1 | py -3 .jansori/tools/mcp_names.py`.
+  On Windows, run it in Git Bash, the shell Claude Code itself uses there; `awk` comes with it.
   It starts each server for a moment to check its health, as Claude Code does when a session opens, so it takes a few seconds. That check also shows servers that are installed but broken (`failed`): note them for the plan.
 - If a place cannot be read, note it and move on; ask the user only if it decides a recommendation.
 
