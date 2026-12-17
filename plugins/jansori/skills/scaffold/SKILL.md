@@ -5,7 +5,7 @@ description: Writes the project's agent harness skeleton (AGENTS.md, CLAUDE.md, 
 
 # Jansori scaffold
 
-Templates live in `templates/` next to this file; references in `references/`. The template for the project's `AGENTS.md` is `templates/agents-file.md` and for `CLAUDE.md` it is `templates/claude-file.md`: write them to the project under their real names.
+Templates live in `templates/` next to this file, references in `references/`, and the code of Jansori's own checks in `tools/` (as Markdown; `references/tools.md` says how to install and run it). The template for the project's `AGENTS.md` is `templates/agents-file.md` and for `CLAUDE.md` it is `templates/claude-file.md`: write them to the project under their real names.
 
 ## Steps
 
@@ -17,15 +17,16 @@ Templates live in `templates/` next to this file; references in `references/`. T
    - Write in the language chosen for instruction files.
    - Put the reality check's limits in AGENTS.md "Known limits" and its risks at the top of `IMPLEMENTATION_PLAN.md`; if a risk is a blocker, make resolving it the first plan item.
    - Keep `AGENTS.md` under ~150 lines: commands, rules, map. Status and progress never go in it; they go in `IMPLEMENTATION_PLAN.md`.
-4. **Project skills.** Create `.agents/skills/` as the one real location (Codex reads it). For each skill, link it into `.claude/skills/` so Claude Code reads the same files:
+4. **Project skills.** Create `.agents/skills/` as the one real location (Codex reads it), then make each skill readable at `.claude/skills/` so Claude Code reads the same files. Do it with the skill linker: follow `references/tools.md` (write `tools/link-skills.md` into the project as `.jansori/tools/link_skills.py`, check its hash, run it). It links each skill, skips anything already at `.claude/skills/<name>`, and where symlinks are not allowed (some Windows setups and network drives) copies the folder with a `.jansori-copy` marker. Tell the user about any skip or copy; a copied skill is edited in `.agents/skills/<name>` and refreshed with `--refresh`.
+   Without Python, do the same by hand from the project root, once per skill:
    ```bash
    mkdir -p .claude/skills
    ln -s ../../.agents/skills/<name> .claude/skills/<name>
    ```
-   Run this from the project root, once per skill. Skip a skill whose `.claude/skills/<name>` already exists and tell the user. If the link fails (some Windows setups and network drives have no symlinks), copy the folder instead, add an empty `.jansori-copy` file inside the copy, and tell the user to edit `.agents/skills/<name>` and copy it again after changes.
+   If the link fails, copy the folder instead and add an empty `.jansori-copy` file inside the copy.
    Default skill to create: `verify` from `templates/skill-verify.md` (tells any agent how to run `loop/verify.sh`). Add others only if the interview named a repeated workflow.
 5. **verify.sh.** Take the script from `templates/verify-script.md`, fill in the agreed checks, save it as `loop/verify.sh` in the project and `chmod +x` it. Then run it once and report the result honestly. A failing verify on a brand-new project is fine; say what fails and why.
-6. **Check the skeleton** against `references/checklist.md`. Fix every error; list the warnings in your report.
+6. **Check the skeleton** with the skeleton check: follow `references/tools.md` (write `tools/check-skeleton.md` into the project as `.jansori/tools/check_skeleton.py`, check its hash, run it). Fix every error and run it again until it reports 0 errors; list the warnings in your report. Without Python, check by hand against `references/checklist.md` and say so.
 7. **Report** in at most 6 lines: files written, what verify said, the first item in `IMPLEMENTATION_PLAN.md`, and how to start ("open Claude Code or Codex here and say: start the first plan item").
 
 Do not commit, push, or install anything as part of scaffolding unless the user asks.

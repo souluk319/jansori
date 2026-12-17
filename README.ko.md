@@ -101,10 +101,15 @@ your-project/
 ├── .agents/skills/verify/    공유 프로젝트 스킬
 ├── .claude/skills/verify  →  같은 스킬, Claude Code용 링크
 ├── loop/verify.sh            모든 변경이 통과해야 할 검사
-└── .jansori/answers.md       인터뷰 기록
+├── .jansori/answers.md       인터뷰 기록
+└── .jansori/tools/           잔소리 자체 검사 도구
 ```
 
 `existing-code` 프리셋은 `.claude/rules/` 경로 규칙과 `AGENTS.md`의 프로젝트 지도도 초안으로 만듭니다.
+
+### 잔소리가 검사를 돌리는 방식
+
+플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 두 가지 검사 도구(골격 검사, 스킬 연결)는 마크다운 안의 코드로 들어 있습니다. 골격을 만들 때 에이전트가 이 코드를 내 프로젝트의 `.jansori/tools/`에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(macOS, Linux, Windows; `python3`, `python`, `py -3` 중 하나). Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
 
 ## 명령어
 
@@ -140,7 +145,7 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 
 ## 기여
 
-이슈와 PR 환영합니다. 플러그인 본체는 `plugins/jansori/`에 있고, 저장소 루트에는 마켓플레이스 파일 두 개와 README, 로고가 있어요. 릴리스 전에는 `plugins/jansori/.claude-plugin/plugin.json`과 `plugins/jansori/plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate plugins/jansori`와 `claude plugin validate .`를 실행하세요.
+이슈와 PR 환영합니다. 플러그인 본체는 `plugins/jansori/`에 있고, 저장소 루트에는 마켓플레이스 파일 두 개와 README, 로고가 있어요. 릴리스 전에는 `plugins/jansori/.claude-plugin/plugin.json`과 `plugins/jansori/plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate plugins/jansori`와 `claude plugin validate .`를 실행하세요. `plugins/jansori/skills/scaffold/tools/`의 도구 코드를 바꾸면 코드 블록 위에 적힌 SHA-256도 새로 고치세요.
 
 ## 라이선스
 

@@ -101,10 +101,15 @@ your-project/
 ├── .agents/skills/verify/    shared project skill
 ├── .claude/skills/verify  →  same skill, linked for Claude Code
 ├── loop/verify.sh            the checks every change must pass
-└── .jansori/answers.md       the interview record
+├── .jansori/answers.md       the interview record
+└── .jansori/tools/           Jansori's own checks, written here
 ```
 
 The `existing-code` preset also drafts path rules in `.claude/rules/` and a project map in `AGENTS.md`.
+
+### How Jansori runs its checks
+
+The plugin contains only Markdown, JSON and images, no program files. Its two checks (a skeleton check and a skill linker) are kept as code inside Markdown. When you scaffold, the agent writes them into your project at `.jansori/tools/`, checks each copy against a SHA-256 in the plugin, and runs them there, so you can read exactly what runs. They need Python 3 (macOS, Linux or Windows; `python3`, `python` or `py -3`). Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
 ## Commands
 
@@ -140,7 +145,7 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 
 ## Contributing
 
-Issues and pull requests are welcome. The plugin itself lives in `plugins/jansori/`; the repository root holds the two marketplace files, this README and the logo. Before a release, bump `version` in both `plugins/jansori/.claude-plugin/plugin.json` and `plugins/jansori/plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate plugins/jansori` and `claude plugin validate .`.
+Issues and pull requests are welcome. The plugin itself lives in `plugins/jansori/`; the repository root holds the two marketplace files, this README and the logo. Before a release, bump `version` in both `plugins/jansori/.claude-plugin/plugin.json` and `plugins/jansori/plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate plugins/jansori` and `claude plugin validate .`. If you change a tool's code in `plugins/jansori/skills/scaffold/tools/`, update the SHA-256 written above its code block.
 
 ## License
 
