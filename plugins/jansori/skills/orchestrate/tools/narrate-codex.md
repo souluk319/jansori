@@ -6,7 +6,7 @@ How to install and run it: the scaffold skill's `references/tools.md` (same step
 
 Needs Python 3, `numpy`, and Playwright with Chromium (`pip install numpy playwright`, then `playwright install chromium`). Installing them is the user's call: name them and ask first. `--list-voices` needs only codex. Every recorded line spends codex quota.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `30b571ab07ddc538f31affe8635f37269205bbb056194a072b6cab2a44a832d9`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `b933d3819f968ee3a8eece281ecaed437e1637deadc832684aee02c7c1505ca1`
 
 ```python
 """Jansori narration: codex subscription (GPT Live voice) -> one WAV per line, with no API key.
@@ -618,7 +618,7 @@ def load_scenes(path: Path) -> tuple[list[dict], str | None, str]:
     return scenes, voice, hashlib.sha256(raw).hexdigest()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--text", help="single line to read")
@@ -641,7 +641,7 @@ def main() -> int:
                     help="extra attempts per line after a content failure (codes 10,12,13,14,15); the old WAV stays until one succeeds")
     ap.add_argument("--list-voices", action="store_true")
     ap.add_argument("--debug-dump", help="write every realtime notification and data-channel event to this JSON file")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     single = a.text is not None
     if a.list_voices and (single or a.scenes):
@@ -775,6 +775,11 @@ def main() -> int:
             except OSError:
                 pass
     return rc
+
+
+def record(argv: list[str]) -> int:
+    """For produce.py: the same run, with the arguments given as a list."""
+    return main(argv)
 
 
 if __name__ == "__main__":
