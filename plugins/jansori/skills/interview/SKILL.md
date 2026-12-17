@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Start here to set up a project's AI agent harness through conversation. Use when the user wants to start a new project or onboard an existing one for Claude Code or Codex, asks for AGENTS.md / CLAUDE.md / starter skills / rules, or says "jansori", "잔소리", "setup kit", "harness setup". Runs a light one-question-at-a-time chat about their working style, goal and taste, checks the plan honestly against their machine and known blockers, researches skills and plugins without duplicating what is installed, then hands off to scaffold. Skip for a one-off coding question.
+description: Start here to set up a project's AI agent harness through conversation. Use when the user wants to start a new project or onboard an existing one for Claude Code or Codex, asks for AGENTS.md / CLAUDE.md / starter skills / rules, or says "jansori", "잔소리", "setup kit", "harness setup". Runs a light one-question-at-a-time chat about their working style, goal and taste, checks the plan honestly against their machine and known blockers, researches skills and plugins without duplicating what is installed, optionally routes media jobs to the subscription CLIs the user is signed in to (codex, agy, grok), then hands off to scaffold. Skip for a one-off coding question.
 ---
 
 # Jansori interview
@@ -98,8 +98,13 @@ Skills, plugins and MCP servers: follow `references/skill-research.md`. In short
 
 If the user wants no extra skills, record that in one line and move on.
 
-## Stage 8 — Hand off
+## Stage 8 — Subscription CLIs (optional)
 
-Summarize in at most 8 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks, and the skills decision in one line (kept / to install / skipped).
+Ask this only if the project makes images, video, GIFs or narration, or reviews videos, or the user brings up codex, agy (Gemini) or grok. One question: "Should agents here make media with the CLIs you're signed in to (ChatGPT, Gemini, Grok subscriptions) instead of a paid API?"
+On yes, follow the `orchestrate` skill's steps 1–3 (check the CLIs read-only, ask which job goes where, ask voice, output folder and how many calls before asking). Record the result under `## Orchestration` in `.jansori/answers.md`: the CLI status lines and one row per job (job, CLI, path state). Scaffold writes the files. On no, record "none" in one line and move on.
+
+## Stage 9 — Hand off
+
+Summarize in at most 9 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks, the skills decision in one line (kept / to install / skipped), and the orchestration routing in one line if any.
 Then show the folder tree and the pipeline diagram exactly as the scaffold skill's `references/preview.md` describes, and only then ask: "Shall I write the skeleton?"
 On yes, follow the `scaffold` skill (in this plugin, or `.agents/skills/scaffold` if installed for Codex).

@@ -26,8 +26,9 @@ Templates live in `templates/` next to this file, references in `references/`, a
    If the link fails, copy the folder instead and add an empty `.jansori-copy` file inside the copy.
    Default skill to create: `verify` from `templates/skill-verify.md` (tells any agent how to run `loop/verify.sh`). Add others only if the interview named a repeated workflow.
 5. **verify.sh.** Take the script from `templates/verify-script.md`, fill in the agreed checks, save it as `loop/verify.sh` in the project and `chmod +x` it. Then run it once and report the result honestly. A failing verify on a brand-new project is fine; say what fails and why.
-6. **Check the skeleton** with the skeleton check: follow `references/tools.md` (write `tools/check-skeleton.md` into the project as `.jansori/tools/check_skeleton.py`, check its hash, run it). Fix every error and run it again until it reports 0 errors; list the warnings in your report. Without Python, check by hand against `references/checklist.md` and say so.
-7. **Report** in at most 6 lines: files written, what verify said, the first item in `IMPLEMENTATION_PLAN.md`, and how to start ("open Claude Code or Codex here and say: start the first plan item").
+6. **Orchestration.** If `.jansori/answers.md` has an `## Orchestration` section with at least one job, follow the `orchestrate` skill's step 4 with those answers (it writes the `subscription-cli` project skill, its scripts and `context/orchestration.md`, and adds one rule to `AGENTS.md`). Show these files in the step 2 preview too.
+7. **Check the skeleton** with the skeleton check: follow `references/tools.md` (write `tools/check-skeleton.md` into the project as `.jansori/tools/check_skeleton.py`, check its hash, run it). Fix every error and run it again until it reports 0 errors; list the warnings in your report. Without Python, check by hand against `references/checklist.md` and say so.
+8. **Report** in at most 6 lines: files written, what verify said, the first item in `IMPLEMENTATION_PLAN.md`, and how to start ("open Claude Code or Codex here and say: start the first plan item").
 
 Do not commit, push, or install anything as part of scaffolding unless the user asks.
 
@@ -45,5 +46,6 @@ Do not commit, push, or install anything as part of scaffolding unless the user 
 | `.agents/skills/verify/SKILL.md` (+ link) | yes | yes | `skill-verify.md` |
 | `loop/verify.sh` | yes | yes | `verify-script.md` |
 | `.claude/rules/<area>.md` | no | yes, 1–3 from code areas | `rule.md` |
+| `context/orchestration.md` + `.agents/skills/subscription-cli/` | if chosen | if chosen | `orchestrate` skill's `templates/` |
 
 `.jansori/answers.md` stays in the repo as the record of the interview; the user may delete or gitignore it.

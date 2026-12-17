@@ -1,6 +1,6 @@
 # Preview before "Shall I write it?"
 
-Whenever Jansori asks for the go-ahead to write files (interview Stage 8, scaffold step 2), show the plan as pictures first, then ask. A list of file names is not enough: the user should see the shape of the project and how the agents will work in it.
+Whenever Jansori asks for the go-ahead to write files (interview Stage 9, scaffold step 2), show the plan as pictures first, then ask. A list of file names is not enough: the user should see the shape of the project and how the agents will work in it.
 
 Show three things, in this order, each in its own fenced `text` block so it lines up in any terminal (Claude Code, Codex CLI, IDE chat):
 

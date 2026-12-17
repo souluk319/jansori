@@ -1,12 +1,13 @@
 # Jansori
 
-An LLM harness setup kit for Claude Code and Codex. A short conversation learns how you work, what you want to build and how it should feel, checks the plan honestly against your machine, shows you the folder tree and work pipeline, then writes a starter skeleton both agents read: `AGENTS.md`, `CLAUDE.md`, `context/`, `specs/`, `IMPLEMENTATION_PLAN.md`, shared project skills and `loop/verify.sh`.
+An LLM harness setup kit for Claude Code and Codex. A short conversation learns how you work, what you want to build and how it should feel, checks the plan honestly against your machine, shows you the folder tree and work pipeline, then writes a starter skeleton both agents read: `AGENTS.md`, `CLAUDE.md`, `context/`, `specs/`, `IMPLEMENTATION_PLAN.md`, shared project skills and `loop/verify.sh`, and optionally the calls for media jobs on your codex, agy and grok subscriptions.
 
 ## Skills
 | Skill | What it does |
 | --- | --- |
-| `interview` | One question at a time: working style, goal, taste, reality check, preset, tools, skill research (checks what is installed first, no duplicates), preview. Saves to `.jansori/answers.md`. Installs nothing without a yes. |
+| `interview` | One question at a time: working style, goal, taste, reality check, preset, tools, skill research (checks what is installed first, no duplicates), subscription CLIs (optional), preview. Saves to `.jansori/answers.md`. Installs nothing without a yes. |
 | `scaffold` | Writes the skeleton from the answers after you see the preview and say yes. |
+| `orchestrate` | Sets up image, video, narration and video-review jobs on the codex, agy and grok CLIs you are signed in to (subscription, no API key): checks sign-in read-only, routes jobs, writes the calls, scripts and safety rules into the project. |
 | `verify` | Runs the project's `loop/verify.sh`, reports pass/fail, never weakens a check to pass. |
 
 Agent: `reviewer`, a read-only check of the diff against the spec and plan item.

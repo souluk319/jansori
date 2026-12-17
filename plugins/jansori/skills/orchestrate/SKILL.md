@@ -1,0 +1,40 @@
+---
+name: orchestrate
+description: Sets up a project so its agent can hand image, video, narration and video-review jobs to the subscription CLIs the user is already signed in to (codex, agy, grok) instead of a paid API. Checks which CLIs are installed and signed in (read-only), asks which job goes to which CLI, then writes a project skill with the exact calls, scripts and safety rules, plus a routing table in context/orchestration.md. Use when the user wants agents to use their ChatGPT, Gemini or Grok subscription for media work, or says their agents never know how to call these CLIs.
+---
+
+# Jansori orchestrate
+
+Agents don't know how to drive `codex`, `agy` or `grok` without a human explaining it every time. This skill writes that knowledge into the project once, so any agent (Claude Code or Codex) finds it there.
+
+Read `references/recipes.md` first: it has what works, what is unverified, the calls, and the rules for every call. `references/narration-codex.md` and `references/review-agy.md` hold the two longer recipes. Code for the two scripts is in `tools/`, installed the same way as the scaffold skill's tools (its `references/tools.md`).
+
+Run it on its own in a project, or from the interview (Stage 8) and scaffold.
+
+## Steps
+
+1. **Check the CLIs.** Install `tools/check-clis.md` as `.agents/skills/subscription-cli/scripts/check_clis.py` (write, check the hash, run, as in the scaffold skill's `references/tools.md`) and run it. It only runs version and sign-in status commands. Show the user one line per CLI. Never read, print, copy or store tokens, auth files or keyring entries, and never open files under `~/.codex`, `~/.gemini`, `~/.grok` or similar to "check" a login.
+   - `FAIL`: the user signs in themselves (`codex login`, `agy login`, `grok login`). Don't run sign-in for them.
+   - `API_KEY` (codex): it is signed in with an API key, which bills per use. Say so; the subscription path needs `codex login` with ChatGPT.
+   - `UNVERIFIED` (grok): there is no status command; the first real call shows it.
+2. **Ask which job goes where.** One question, with the jobs the user does and the CLIs that can do them, marking each path's state from `recipes.md` (verified, unverified, not available). Suggest the verified path as the default and label it as your suggestion. Jobs: image, video, GIF, narration, video review, research. Never route video to agy. A job with no working CLI gets no row; say so.
+3. **Ask the settings that need a person:** the narration voice (default `haetsal`; there is no confirmed male voice), the output folder (default `outputs/<provider>/<timestamp>/`, which should be gitignored), and how many calls in a row an agent may make before asking (Jansori suggests 3, since every call spends quota).
+4. **Write the files** (show the list and wait for a yes first, unless scaffold's preview already showed them; never overwrite without a yes per file):
+   - `.agents/skills/subscription-cli/SKILL.md` from `templates/skill-subscription-cli.md`.
+   - `.agents/skills/subscription-cli/references/`: copy `references/recipes.md`, and `narration-codex.md` / `review-agy.md` if those jobs were chosen, unchanged.
+   - `.agents/skills/subscription-cli/scripts/check_clis.py` (step 1) and `generate.py` from `tools/generate.md`, both hash-checked.
+   - `context/orchestration.md` from `templates/orchestration.md`, one row per chosen job, for example:
+     `| Image | grok | \`python3 .agents/skills/subscription-cli/scripts/generate.py grok image "<prompt>"\` | \`outputs/grok/<time>/\` | verified |`
+     Narration and review rows point to their recipe file instead of a one-line call.
+   - In `AGENTS.md`, under rules, one line: "Media jobs (image, video, narration, review) go through the subscription CLIs: read `context/orchestration.md` and the `subscription-cli` skill before calling any of them. Never switch to a paid API or another provider without asking." Create no AGENTS.md here if it doesn't exist; tell the user to run the interview first, or write only the skill and the context file.
+   - Link the new skill into `.claude/skills/` with the scaffold skill's linker.
+   - Add the output folder to `.gitignore` if the user agrees.
+5. **Report** what was written and which rows are unverified. Do not run a generation call to "test" it unless the user asks: each call spends their quota.
+
+## Never
+
+- Use or set an API key, or fall back to a paid API, another provider or another voice without the user's word.
+- Run `grok --always-approve` anywhere but a new, empty folder made for that one call.
+- Decide a voice's gender, or call a model's review "approved". A person listens and approves.
+- Treat a CLI's exit code or "done" message as success. Success is a valid file on disk.
+- Work around a limit. `QUOTA` means stop and report.
