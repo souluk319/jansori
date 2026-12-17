@@ -10,7 +10,7 @@ Templates live in `templates/` next to this file. Scripts live in `scripts/`.
 ## Steps
 
 1. **Read** `.jansori/answers.md`. If it is missing or has no `## Goal`, stop and run `interview` instead.
-2. **Plan the file list** from the preset (see the table below). Show the list to the user with one line per file saying what it is for. Mark any file that already exists as `exists → will extend` or `exists → skip`. Wait for a yes. Never overwrite an existing file without an explicit yes for that file.
+2. **Plan the file list** from the preset (see the table below), then show it as pictures, following `references/preview.md`: a folder tree with every file marked `new`, `extend` or `skip`, and a pipeline diagram of how one plan item flows through verify and review. Save the same to `.jansori/preview.md`. Wait for a yes. If the interview already showed the preview and nothing changed since, don't repeat it; ask once. Never overwrite an existing file without an explicit yes for that file.
 3. **Write each file** from its template. Fill every `{{placeholder}}` from the answers. Rules:
    - Use the user's words for goals and rules. Do not invent requirements, commands or tools they did not agree to.
    - If a value is unknown, write `TODO(ask): <what is missing>` instead of guessing.

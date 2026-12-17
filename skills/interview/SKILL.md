@@ -89,5 +89,6 @@ For each item ask install now / later / skip. Do not install anything yourself u
 
 ## Stage 7 — Hand off
 
-Summarize in at most 10 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks, files you are about to create. Ask: "Shall I write the skeleton?"
+Summarize in at most 8 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks.
+Then show the folder tree and the pipeline diagram exactly as the scaffold skill's `references/preview.md` describes, and only then ask: "Shall I write the skeleton?"
 On yes, follow the `scaffold` skill (in this plugin, or `.agents/skills/scaffold` if installed for Codex).

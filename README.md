@@ -1,49 +1,147 @@
+<div align="center">
+
 # Jansori
 
-An LLM harness setup kit for Claude Code and Codex. It talks with you briefly, then writes a starter skeleton both agents can read:
+**A short conversation first. Then a project your coding agents can actually finish.**
 
-- `AGENTS.md` (shared rules and commands) + `CLAUDE.md` (`@AGENTS.md`)
-- `context/` (how you like to work, your toolchain), `specs/`, `IMPLEMENTATION_PLAN.md`
-- shared project skills in `.agents/skills/`, linked into `.claude/skills/`
-- `loop/verify.sh` (the checks every agent must pass)
+An LLM harness setup kit for **Claude Code** and **Codex**. Jansori interviews you about how you work, what you want to build and how it should feel, checks the plan against your machine, then writes a starter skeleton both agents read.
 
-## Skills
-| Skill | What it does |
-| --- | --- |
-| `interview` | Short chat: working style, goal, preset, tools. Saves to `.jansori/answers.md`. |
-| `scaffold` | Writes the skeleton from the answers. Shows the file list and asks before writing. |
-| `verify` | Runs `loop/verify.sh`, reports pass/fail, helps add checks, can call the `reviewer` agent. |
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](.claude-plugin/plugin.json)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757)](#install)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-111111)](#install-in-codex)
+[![Stars](https://img.shields.io/github/stars/souluk319/jansori?style=flat)](https://github.com/souluk319/jansori/stargazers)
 
-## Install (private repo: your machine needs GitHub access, e.g. `gh auth login` then `gh auth setup-git`)
-```
+**English** · [한국어](README.ko.md)
+
+[Install](#install) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Commands](#commands) · [Roadmap](#roadmap)
+
+</div>
+
+---
+
+## Why
+
+Coding agents are only as good as the context you hand them. Most projects start with an empty folder and a one-line prompt, so the agent guesses your stack, your taste and what "done" means, and you spend the next hour correcting it.
+
+Jansori ("잔소리", Korean for the nagging that keeps you on track) does the setup conversation first:
+
+- **It asks, one question at a time.** Working style, goal, and taste. Web pages and games get a deeper taste round: references you like and hate, mood, look and feel, the first five seconds.
+- **It isn't a yes-man.** It reads your machine (read-only), sizes the job, and tells you plainly what runs locally, where you'll need a GPU, the cloud or a paid API, whether to avoid parallel agents, and what will block you. Then it offers a smaller first version.
+- **It shows before it writes.** You see the folder tree and the work pipeline, then decide.
+- **One skeleton, two agents.** `AGENTS.md` for Codex, `CLAUDE.md` that imports it for Claude Code, and project skills shared through one real folder.
+
+## Install
+
+```bash
 claude plugin marketplace add souluk319/jansori
 claude plugin install jansori@kugnus
 ```
-Then in a project, start Claude Code and type `/jansori:interview`.
 
-## Install in Codex
+Open Claude Code in your project folder and run:
+
+```text
+/jansori:interview
 ```
+
+### Install in Codex
+
+```bash
 codex plugin marketplace add souluk319/jansori
 ```
-Then restart the ChatGPT desktop app, open the Plugins Directory, choose the Kugnus marketplace and install Jansori.
-Codex files: `plugin.json` (root) and `.agents/plugins/marketplace.json`. Claude files: `.claude-plugin/`. Skills in `skills/` are shared.
 
-## Update
-```
+Restart the ChatGPT desktop app, open the Plugins Directory, choose the **Kugnus** marketplace and install **Jansori**.
+
+### Update
+
+```bash
 claude plugin marketplace update kugnus
 claude plugin update jansori@kugnus
 ```
-Restart Claude Code after updating.
 
-## Releasing (maintainer)
-Bump `version` in both `.claude-plugin/plugin.json` and the root `plugin.json` on every release (keep them equal). Installs only update when that string changes.
-Keep `version` out of `marketplace.json`.
+Restart Claude Code afterwards.
 
-## Try without installing
+## How it works
+
+```mermaid
+flowchart LR
+    A["/jansori:interview"] --> B[Working style]
+    B --> C[Goal → 1-5 topics]
+    C --> D[Taste]
+    D --> E[Reality check<br/>machine · scope · blockers]
+    E --> F[Preset + tools]
+    F --> G{Preview<br/>tree + pipeline}
+    G -- yes --> H["scaffold<br/>writes the skeleton"]
+    G -- change --> F
+    H --> I["verify<br/>loop/verify.sh"]
 ```
+
+1. **Look.** Detects the stack and existing files quietly, then confirms in one line instead of asking.
+2. **Interview.** 12–18 short questions (18–25 for creative work). Answers are saved to `.jansori/answers.md`.
+3. **Reality check.** Hardware and scope against the plan. Limits go into `AGENTS.md`, risks to the top of the plan, and a blocker becomes the first plan item.
+4. **Preview.** A folder tree with every file marked `new` / `extend` / `skip`, and a diagram of how one plan item flows through verify and review. Nothing is written until you say yes.
+5. **Scaffold.** Fills the templates from your own words. Anything unknown becomes `TODO(ask)` instead of a guess.
+6. **Verify.** Runs `loop/verify.sh` once and reports honestly, even when a brand-new project fails.
+
+Jansori never installs anything during the interview. Tool and skill suggestions are looked up first, capped at three, and each one waits for your yes.
+
+## What you get
+
+```text
+your-project/
+├── AGENTS.md                 rules + commands for every agent
+├── CLAUDE.md                 @AGENTS.md
+├── IMPLEMENTATION_PLAN.md    ordered work, risks first
+├── context/
+│   ├── user-profile.md       how you like to work
+│   ├── toolchain.md          tools, versions, commands
+│   └── taste.md              look, feel, references
+├── specs/
+│   └── <topic>.md            one file per topic
+├── .agents/skills/verify/    shared project skill
+├── .claude/skills/verify  →  same skill, linked for Claude Code
+├── loop/verify.sh            the checks every change must pass
+└── .jansori/answers.md       the interview record
+```
+
+The `existing-code` preset also drafts path rules in `.claude/rules/` and a project map in `AGENTS.md`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/jansori:interview` | The conversation: style, goal, taste, reality check, preset, tools, preview. |
+| `/jansori:scaffold` | Writes or regenerates the skeleton from `.jansori/answers.md`. |
+| `/jansori:verify` | Runs `loop/verify.sh`, reports pass/fail, never weakens a check to pass. |
+| `jansori:reviewer` agent | Read-only: compares the diff with the spec and the plan item. |
+
+### Presets
+
+| Preset | For |
+| --- | --- |
+| `solo-fast` | One person, a new or small project, wants to start quickly. |
+| `existing-code` | Bringing an existing codebase under an agent, with stricter verify and a reviewer pass. |
+
+## Roadmap
+
+- [x] Interview, scaffold, verify, reviewer
+- [x] Claude Code and Codex marketplaces from one repo
+- [x] Taste stage and honest reality check
+- [x] Folder tree and pipeline preview before writing
+- [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
+- [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
+- [ ] Swappable interview voice (today: replace `skills/interview/references/persona.md`)
+
+## Try it without installing
+
+```bash
 claude --plugin-dir /path/to/jansori
 ```
 
-## Scope (v0.2)
-Presets: `solo-fast`, `existing-code`. v0.2 adds a taste stage (deeper for web pages and games) and an honest reality check of scope against your machine and known blockers. Planned later: autonomous loop (Ralph-style), multi-agent GitHub rules.
-The interview tone lives in `skills/interview/references/persona.md`; replace that file to change the voice.
+## Contributing
+
+Issues and pull requests are welcome. Before a release, bump `version` in both `.claude-plugin/plugin.json` and the root `plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate .`.
+
+## License
+
+[MIT](LICENSE) © Kugnus

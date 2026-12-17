@@ -1,4 +1,4 @@
-# Presets (v0.1)
+# Presets
 
 | Preset | Use when | Generates | Verify strength |
 | --- | --- | --- | --- |
