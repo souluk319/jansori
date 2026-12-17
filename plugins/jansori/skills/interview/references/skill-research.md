@@ -12,7 +12,7 @@ Look before you search. Check each place below that exists, for each agent the u
 | --- | --- | --- |
 | Claude Code | Plugins | `claude plugin list --json` (id, version, enabled, scope). For one plugin's skills, agents, hooks, MCP servers and token cost: `claude plugin details <id>` where that command exists |
 | Claude Code | Skills | `~/.claude/skills/`, and `.claude/skills/` in the project and in each parent folder up to the repo root |
-| Claude Code | MCP servers | The keys under `mcpServers` in the project's `.mcp.json` and in `~/.claude.json` (top level, and under `projects` for this project's path) |
+| Claude Code | MCP servers | `claude mcp list` (every scope: user, project, local and plugins), filtered to names and status as below, and the keys under `mcpServers` in the project's `.mcp.json` |
 | Codex | Skills | `.agents/skills/` from the current folder up to the repo root, `~/.agents/skills/`, `/etc/codex/skills/` |
 | Codex | Plugins | Folders under `~/.codex/plugins/cache/` (marketplace / plugin / version) |
 | Codex | MCP servers | `codex mcp list`, or the `[mcp_servers.<name>]` and `[plugins.<plugin>.mcp_servers.<name>]` tables in `~/.codex/config.toml` and the project's `.codex/config.toml` |
@@ -20,11 +20,13 @@ Look before you search. Check each place below that exists, for each agent the u
 
 Rules for the inventory:
 - Record names, versions, scope and what each one is for (from its own description). Never copy or print values from MCP or plugin settings: `env`, `headers` and similar fields often hold API keys.
-- Do not run `claude mcp list` for this: it starts servers to check their health. Read the config files instead.
-- `~/.claude.json` holds much more than MCP settings. Print only the server names, for example from the project root (use the Python found for the tools, see the scaffold skill's `references/tools.md`):
+- Claude Code's MCP servers come from `claude mcp list`, its own command, which covers every scope. Never open Claude Code's own config files for this: they hold far more than MCP settings.
+- `claude mcp list` prints `name: command or URL - status`, and the command or URL can hold a token. Run it from the project root through this filter, which keeps only each server's name and state (`connected`, `failed`, `needs auth`, `pending`, `not checked`, `other`) and drops the rest; use the Python found for the tools (see the scaffold skill's `references/tools.md`):
   ```bash
-  python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/.claude.json')));p=d.get('projects',{}).get(os.getcwd(),{});print('user:',sorted(d.get('mcpServers',{})),'project:',sorted(p.get('mcpServers',{})))"
+  claude mcp list 2>&1 | python3 -c 'import sys,re;[print(m.group(1),next((k for k in ("failed","needs auth","pending","not checked","connected") if k in l.rpartition(" - ")[2].lower()),"other")) for l in sys.stdin for m in [re.match(r"([\w.-]+): ",l)] if m]'
   ```
+  On Windows, run it in Git Bash; in PowerShell, write the Python part (between the single quotes) to `.jansori/tools/mcp_names.py` and run `claude mcp list 2>&1 | py -3 .jansori/tools/mcp_names.py`.
+  It starts each server for a moment to check its health, as Claude Code does when a session opens, so it takes a few seconds. That check also shows servers that are installed but broken (`failed`): note them for the plan.
 - If a place cannot be read, note it and move on; ask the user only if it decides a recommendation.
 
 Write the result under `## Skills` → `### Installed` in `.jansori/answers.md`: one line each, `name — agent — scope — job it does`.
