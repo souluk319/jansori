@@ -21,7 +21,7 @@ Subscription limits still apply when a CLI is called this way. Report a hit limi
 ## Rules for every call
 
 1. Find the program with `shutil.which`. On Windows try `codex.exe`, then `codex.cmd`, then `codex`.
-2. Remove API keys from the child's environment: `OPENAI_API_KEY`, `CODEX_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_GENAI_API_KEY`, `XAI_API_KEY`. The subscription is the path; a paid API is used only when the user asks for it.
+2. Remove API keys from the child's environment: drop every variable whose name ends in `_API_KEY` (this covers the OpenAI, Codex, Gemini, Google and xAI keys), never read or print their values. The subscription is the path; a paid API is used only when the user asks for it.
 3. When the subscription path is blocked, stop and report it. Never switch silently to a paid API, another provider or another voice.
 4. Always set a timeout. Give the prompt on stdin or close stdin, so the CLI never waits for input.
 5. Exit code 0 or a "done" answer is not success. Success is a new file on disk with the right type and a size above zero.

@@ -1,10 +1,10 @@
 # Subscription CLI check
 
-Finds `codex`, `agy` and `grok`, prints each one's version and sign-in state (`PASS`, `FAIL`, `API_KEY`, `NOT_INSTALLED`, `UNVERIFIED`). Read-only: it runs version and sign-in status commands only, never a prompt, so it uses no quota, and it never prints tokens or auth files.
+Finds `codex`, `agy` and `grok`, prints each one's version and sign-in state (`PASS`, `FAIL`, `PAY_PER_USE`, `NOT_INSTALLED`, `UNVERIFIED`). Read-only: it runs version and sign-in status commands only, never a prompt, so it uses no quota, and it never prints tokens or auth files.
 
 How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.agents/skills/subscription-cli/scripts/check_clis.py` in the user's project.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `69264b54d6e4bd22f148cb9cc4de7e54c68cfc0be3efc58fc9eec23ed42588ea`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `def996e8bcd2ff35662708663090b722bfde0bd0c62e804dc2892d1048d6e3f4`
 
 ```python
 """Jansori subscription CLI check. Usage: python3 check_clis.py
@@ -14,8 +14,7 @@ uses no quota. It never prints tokens, keys or the contents of auth files.
 Standard library only."""
 import json, os, shutil, subprocess, sys
 
-KEYS = ("OPENAI_API_KEY", "CODEX_API_KEY", "GEMINI_API_KEY",
-        "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY", "XAI_API_KEY")
+KEY_SUFFIX = "_API_KEY"  # subscription only: every variable ending in this is dropped
 NAMES = {"codex": ("codex.exe", "codex.cmd", "codex"), "agy": ("agy",), "grok": ("grok",)}
 
 
@@ -28,7 +27,7 @@ def find(provider):
 
 
 def run(cmd, timeout=30):
-    env = {k: v for k, v in os.environ.items() if k not in KEYS}
+    env = {k: v for k, v in os.environ.items() if not k.upper().endswith(KEY_SUFFIX)}
     try:
         r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=timeout)
@@ -52,7 +51,7 @@ def check(provider):
         if code == 0 and "chatgpt" in low:
             result["login"] = "PASS"          # signed in with a ChatGPT subscription
         elif code == 0:
-            result["login"] = "API_KEY"       # signed in, but not with a subscription
+            result["login"] = "PAY_PER_USE"   # signed in with a key billed per use, not a subscription
         elif code == 1:
             result["login"] = "FAIL"          # not signed in: run `codex login`
         else:

@@ -4,7 +4,7 @@ Runs one image or video generation through a signed-in CLI and judges the result
 
 How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.agents/skills/subscription-cli/scripts/generate.py` in the user's project.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `22972ad93dcfc93157952feeb621c9a1b83f61b73fb3d9918bb5d39a0e00e69c`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `c958c9510ccb4694fd565984dafd220e6bac251247074c009d313a29df215f89`
 
 ```python
 """Jansori generation call. Usage:
@@ -16,8 +16,7 @@ provider. Standard library only."""
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
-KEYS = ("OPENAI_API_KEY", "CODEX_API_KEY", "GEMINI_API_KEY",
-        "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY", "XAI_API_KEY")
+KEY_SUFFIX = "_API_KEY"  # subscription only: every variable ending in this is dropped
 QUOTA = re.compile(r"usage_limit_exceeded|usage limit|RESOURCE_EXHAUSTED|quota reached", re.I)
 EXT = {"image": {".png", ".jpg", ".jpeg", ".webp"}, "video": {".mp4", ".webm"}}
 NAMES = {"codex": ("codex.exe", "codex.cmd", "codex"), "agy": ("agy",), "grok": ("grok",)}
@@ -88,7 +87,7 @@ def generate(provider, kind, prompt, out=None, timeout=900):
     else:
         cmd = [exe, "-p", task, "--add-dir", str(out_dir), "--mode", "accept-edits",
                "--output-format", "stream-json", "--print-timeout", f"{timeout}s"]
-    env = {k: v for k, v in os.environ.items() if k not in KEYS}
+    env = {k: v for k, v in os.environ.items() if not k.upper().endswith(KEY_SUFFIX)}
     before = {p for p in out_dir.rglob("*") if p.is_file()}
     codex_images = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "generated_images"
     codex_before = set(codex_images.rglob("*")) if codex_images.is_dir() else set()

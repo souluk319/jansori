@@ -15,7 +15,7 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
 
 1. **Check the CLIs.** Install `tools/check-clis.md` as `.agents/skills/subscription-cli/scripts/check_clis.py` (write, check the hash, run, as in the scaffold skill's `references/tools.md`) and run it. It only runs version and sign-in status commands. Show the user one line per CLI. Never read, print, copy or store tokens, auth files or keyring entries, and never open files under `~/.codex`, `~/.gemini`, `~/.grok` or similar to "check" a login.
    - `FAIL`: the user signs in themselves (`codex login`, `agy login`, `grok login`). Don't run sign-in for them.
-   - `API_KEY` (codex): it is signed in with an API key, which bills per use. Say so; the subscription path needs `codex login` with ChatGPT.
+   - `PAY_PER_USE` (codex): it is signed in with an API key, which bills per use. Say so; the subscription path needs `codex login` with ChatGPT.
    - `UNVERIFIED` (grok): there is no status command; the first real call shows it.
 2. **Ask which job goes where.** One question, with the jobs the user does and the CLIs that can do them, marking each path's state from `recipes.md` (verified, unverified, not available). Suggest the verified path as the default and label it as your suggestion. Jobs: image, video, GIF, narration, video review, research. Never route video to agy. A job with no working CLI gets no row; say so.
 3. **Ask the settings that need a person:** the narration voice (default `haetsal`; there is no confirmed male voice), the output folder (default `outputs/<provider>/<timestamp>/`, which should be gitignored), and how many calls in a row an agent may make before asking (Jansori suggests 3, since every call spends quota).
