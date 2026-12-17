@@ -7,7 +7,7 @@
 **Claude Code**와 **Codex**를 위한 LLM 하네스 셋업 키트예요. 작업 방식, 만들고 싶은 것, 원하는 느낌을 대화로 묻고, 계획을 내 컴퓨터 사양과 맞춰 본 뒤, 두 에이전트가 함께 읽는 시작 골격을 만들어 줍니다.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2Fplugins%2Fjansori%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](plugins/jansori/.claude-plugin/plugin.json)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757)](#설치)
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-111111)](#codex에-설치)
 [![Stars](https://img.shields.io/github/stars/souluk319/jansori?style=flat)](https://github.com/souluk319/jansori/stargazers)
@@ -130,17 +130,17 @@ your-project/
 - [x] 쓰기 전 폴더 트리와 파이프라인 미리보기
 - [ ] `autonomous` 프리셋: 멈춤 조건과 안전장치를 갖춘 랄프식 루프로 계획을 끝까지 실행
 - [ ] `multi-agent` 프리셋: 워크트리, 파일 담당, PR 템플릿, 다른 에이전트의 리뷰 등 GitHub 협업 규칙
-- [ ] 인터뷰 말투 바꾸기 (지금은 `skills/interview/references/persona.md`를 교체)
+- [ ] 인터뷰 말투 바꾸기 (지금은 `plugins/jansori/skills/interview/references/persona.md`를 교체)
 
 ## 설치 없이 써 보기
 
 ```bash
-claude --plugin-dir /path/to/jansori
+claude --plugin-dir /path/to/jansori/plugins/jansori
 ```
 
 ## 기여
 
-이슈와 PR 환영합니다. 릴리스 전에는 `.claude-plugin/plugin.json`과 루트 `plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate .`를 실행하세요.
+이슈와 PR 환영합니다. 플러그인 본체는 `plugins/jansori/`에 있고, 저장소 루트에는 마켓플레이스 파일 두 개와 README, 로고가 있어요. 릴리스 전에는 `plugins/jansori/.claude-plugin/plugin.json`과 `plugins/jansori/plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate plugins/jansori`와 `claude plugin validate .`를 실행하세요.
 
 ## 라이선스
 

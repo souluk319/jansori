@@ -7,7 +7,7 @@
 An LLM harness setup kit for **Claude Code** and **Codex**. Jansori interviews you about how you work, what you want to build and how it should feel, checks the plan against your machine, then writes a starter skeleton both agents read.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2Fplugins%2Fjansori%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](plugins/jansori/.claude-plugin/plugin.json)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757)](#install)
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-111111)](#install-in-codex)
 [![Stars](https://img.shields.io/github/stars/souluk319/jansori?style=flat)](https://github.com/souluk319/jansori/stargazers)
@@ -130,17 +130,17 @@ The `existing-code` preset also drafts path rules in `.claude/rules/` and a proj
 - [x] Folder tree and pipeline preview before writing
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
-- [ ] Swappable interview voice (today: replace `skills/interview/references/persona.md`)
+- [ ] Swappable interview voice (today: replace `plugins/jansori/skills/interview/references/persona.md`)
 
 ## Try it without installing
 
 ```bash
-claude --plugin-dir /path/to/jansori
+claude --plugin-dir /path/to/jansori/plugins/jansori
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Before a release, bump `version` in both `.claude-plugin/plugin.json` and the root `plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate .`.
+Issues and pull requests are welcome. The plugin itself lives in `plugins/jansori/`; the repository root holds the two marketplace files, this README and the logo. Before a release, bump `version` in both `plugins/jansori/.claude-plugin/plugin.json` and `plugins/jansori/plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate plugins/jansori` and `claude plugin validate .`.
 
 ## License
 

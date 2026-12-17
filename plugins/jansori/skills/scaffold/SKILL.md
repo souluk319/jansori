@@ -5,7 +5,7 @@ description: Writes the project's agent harness skeleton (AGENTS.md, CLAUDE.md, 
 
 # Jansori scaffold
 
-Templates live in `templates/` next to this file. Scripts live in `scripts/`.
+Templates live in `templates/` next to this file; references in `references/`. The template for the project's `AGENTS.md` is `templates/agents-file.md` and for `CLAUDE.md` it is `templates/claude-file.md`: write them to the project under their real names.
 
 ## Steps
 
@@ -18,10 +18,14 @@ Templates live in `templates/` next to this file. Scripts live in `scripts/`.
    - Put the reality check's limits in AGENTS.md "Known limits" and its risks at the top of `IMPLEMENTATION_PLAN.md`; if a risk is a blocker, make resolving it the first plan item.
    - Keep `AGENTS.md` under ~150 lines: commands, rules, map. Status and progress never go in it; they go in `IMPLEMENTATION_PLAN.md`.
 4. **Project skills.** Create `.agents/skills/` as the one real location (Codex reads it). For each skill, link it into `.claude/skills/` so Claude Code reads the same files:
-   `bash <this skill dir>/scripts/link_skills.sh <project root>`
+   ```bash
+   mkdir -p .claude/skills
+   ln -s ../../.agents/skills/<name> .claude/skills/<name>
+   ```
+   Run this from the project root, once per skill. Skip a skill whose `.claude/skills/<name>` already exists and tell the user. If the link fails (some Windows setups and network drives have no symlinks), copy the folder instead, add an empty `.jansori-copy` file inside the copy, and tell the user to edit `.agents/skills/<name>` and copy it again after changes.
    Default skill to create: `verify` from `templates/skill-verify.md` (tells any agent how to run `loop/verify.sh`). Add others only if the interview named a repeated workflow.
-5. **verify.sh.** Fill `templates/verify.sh` with the agreed checks, save as `loop/verify.sh`, `chmod +x`. Then run it once and report the result honestly. A failing verify on a brand-new project is fine; say what fails and why.
-6. **Check the skeleton:** `python3 <this skill dir>/scripts/check_skeleton.py <project root>`. Fix anything it reports.
+5. **verify.sh.** Take the script from `templates/verify-script.md`, fill in the agreed checks, save it as `loop/verify.sh` in the project and `chmod +x` it. Then run it once and report the result honestly. A failing verify on a brand-new project is fine; say what fails and why.
+6. **Check the skeleton** against `references/checklist.md`. Fix every error; list the warnings in your report.
 7. **Report** in at most 6 lines: files written, what verify said, the first item in `IMPLEMENTATION_PLAN.md`, and how to start ("open Claude Code or Codex here and say: start the first plan item").
 
 Do not commit, push, or install anything as part of scaffolding unless the user asks.
@@ -30,15 +34,15 @@ Do not commit, push, or install anything as part of scaffolding unless the user 
 
 | File | solo-fast | existing-code | Template |
 | --- | --- | --- | --- |
-| `AGENTS.md` | yes | yes (+ project map) | `AGENTS.md` |
-| `CLAUDE.md` | yes | yes | `CLAUDE.md` |
+| `AGENTS.md` | yes | yes (+ project map) | `agents-file.md` |
+| `CLAUDE.md` | yes | yes | `claude-file.md` |
 | `context/user-profile.md` | yes | yes | `user-profile.md` |
 | `context/toolchain.md` | yes | yes | `toolchain.md` |
 | `context/taste.md` | yes | yes | `taste.md` |
 | `specs/<topic>.md` (one per topic) | yes | yes | `spec.md` |
 | `IMPLEMENTATION_PLAN.md` | yes | yes | `IMPLEMENTATION_PLAN.md` |
 | `.agents/skills/verify/SKILL.md` (+ link) | yes | yes | `skill-verify.md` |
-| `loop/verify.sh` | yes | yes | `verify.sh` |
+| `loop/verify.sh` | yes | yes | `verify-script.md` |
 | `.claude/rules/<area>.md` | no | yes, 1–3 from code areas | `rule.md` |
 
 `.jansori/answers.md` stays in the repo as the record of the interview; the user may delete or gitignore it.
