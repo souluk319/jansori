@@ -1,6 +1,6 @@
 ---
 name: subscription-cli
-description: How to make images, videos, GIFs and narration, and review videos, with the codex, agy and grok CLIs the user is signed in to (subscription, no API key). Use before calling any of these CLIs or before any media job listed in context/orchestration.md.
+description: How to make images, videos, GIFs, narration and whole finished films or pages, and review videos, with the codex, agy and grok CLIs the user is signed in to (subscription, no API key). Use before calling any of these CLIs or before any media job listed in context/orchestration.md.
 ---
 
 # Subscription CLIs
@@ -45,6 +45,25 @@ The scenes file is `{"scenes": [{"id": "s01", "text": "...", "direction": "..."}
 | 5 | Not a ChatGPT login, or numpy/Playwright missing | Report it. Installing is the user's call |
 | 10 to 15 | The line failed after retries (no speech, disconnect, mismatch, stopped early, extra words, another line mixed in) | Report the line and code. Don't edit the text to make it pass |
 | 2, 3, 16 | Scenes file changed, another run holds the file, save failed | Re-run once the cause is gone |
+
+## A finished film or page
+
+When the user wants the whole piece, not single files, write a plan, agree the script with them, then:
+
+```bash
+{{python}} .agents/skills/subscription-cli/scripts/produce.py <plan.json> --out <name>.mp4 --dry-run   # counts the calls, spends nothing
+{{python}} .agents/skills/subscription-cli/scripts/produce.py <plan.json> --out <name>.mp4             # or .gif, or .html for a page
+```
+
+```json
+{"title": "Meet Lumen", "size": "1280x720", "fit": "cover", "voice": "haetsal",
+ "scenes": [
+  {"id": "s01", "visual": {"make": "video", "by": "grok", "prompt": "..."}, "text": "The spoken line.", "direction": "calm, slow"},
+  {"id": "s02", "visual": {"file": "assets/screen.png"}, "text": "The next line.", "seconds": 4}
+ ]}
+```
+
+The fields are explained in `references/recipes.md`. It prints the same `status` values as above, with `scene` naming where it stopped, and `file` for the finished piece. After `QUOTA`, the same plan run within a day makes only what is missing. When narration stops, `reason` has its code from the table above.
 
 ## Video review
 
