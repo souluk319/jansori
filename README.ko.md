@@ -16,11 +16,9 @@
 
 [하는 일](#하는-일) · [설치](#설치) · [동작 방식](#동작-방식) · [만들어지는 것](#만들어지는-것) · [오케스트레이션](#오케스트레이션-모드) · [리시스템](#진행-중인-프로젝트-리시스템) · [명령어](#명령어) · [로드맵](#로드맵)
 
-<a href="docs/jansori_reel_ko.mp4"><img src="docs/jansori_reel_ko.gif" alt="15초로 보는 잔소리" width="800"></a><br>
-<sub>15초 소개 영상 · <a href="docs/jansori_reel_ko.mp4">mp4</a></sub>
+<a href="docs/jansori_reel_ko.mp4"><img src="docs/jansori_reel_ko.gif" alt="15초로 보는 잔소리" width="800"></a>
 
 </div>
----
 
 ## 왜 만들었나
 
