@@ -5,7 +5,7 @@ An LLM harness setup kit for Claude Code and Codex. A short conversation learns 
 ## Skills
 | Skill | What it does |
 | --- | --- |
-| `interview` | One question at a time: working style, goal, taste, reality check, preset, tools, preview. Saves to `.jansori/answers.md`. Installs nothing. |
+| `interview` | One question at a time: working style, goal, taste, reality check, preset, tools, skill research (checks what is installed first, no duplicates), preview. Saves to `.jansori/answers.md`. Installs nothing without a yes. |
 | `scaffold` | Writes the skeleton from the answers after you see the preview and say yes. |
 | `verify` | Runs the project's `loop/verify.sh`, reports pass/fail, never weakens a check to pass. |
 

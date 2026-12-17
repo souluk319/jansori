@@ -31,6 +31,7 @@ Taste and look: see `context/taste.md` before any user-facing change.
 {{rules_from_interview}}
 - Never commit secrets. Never push to the default branch directly.
 - Ask before adding a dependency, deleting files, or touching: {{do_not_touch}}
+- Before installing a skill, plugin or MCP server, check the "Skills and plugins" table in `context/toolchain.md`. If one already does the job, use it; ask before adding another.
 
 ## Project map
 {{project_map_or_remove}}

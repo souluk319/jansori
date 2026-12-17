@@ -28,6 +28,7 @@ Jansori ("잔소리", Korean for the nagging that keeps you on track) does the s
 
 - **It asks, one question at a time.** Working style, goal, and taste. Web pages and games get a deeper taste round: references you like and hate, mood, look and feel, the first five seconds.
 - **It isn't a yes-man.** It reads your machine (read-only), sizes the job, and tells you plainly what runs locally, where you'll need a GPU, the cloud or a paid API, whether to avoid parallel agents, and what will block you. Then it offers a smaller first version.
+- **It doesn't pile on plugins.** New skills and plugins show up every day, many doing the same thing. Jansori checks what you already have before it recommends anything, and keeps one tool per job.
 - **It shows before it writes.** You see the folder tree and the work pipeline, then decide.
 - **One skeleton, two agents.** `AGENTS.md` for Codex, `CLAUDE.md` that imports it for Claude Code, and project skills shared through one real folder.
 
@@ -70,7 +71,8 @@ flowchart LR
     C --> D[Taste]
     D --> E[Reality check<br/>machine · scope · blockers]
     E --> F[Preset + tools]
-    F --> G{Preview<br/>tree + pipeline}
+    F --> S[Skill research<br/>installed · needed · no duplicates]
+    S --> G{Preview<br/>tree + pipeline}
     G -- yes --> H["scaffold<br/>writes the skeleton"]
     G -- change --> F
     H --> I["verify<br/>loop/verify.sh"]
@@ -79,11 +81,12 @@ flowchart LR
 1. **Look.** Detects the stack and existing files quietly, then confirms in one line instead of asking.
 2. **Interview.** 12–18 short questions (18–25 for creative work). Answers are saved to `.jansori/answers.md`.
 3. **Reality check.** Hardware and scope against the plan. Limits go into `AGENTS.md`, risks to the top of the plan, and a blocker becomes the first plan item.
-4. **Preview.** A folder tree with every file marked `new` / `extend` / `skip`, and a diagram of how one plan item flows through verify and review. Nothing is written until you say yes.
-5. **Scaffold.** Fills the templates from your own words. Anything unknown becomes `TODO(ask)` instead of a guess.
-6. **Verify.** Runs `loop/verify.sh` once and reports honestly, even when a brand-new project fails.
+4. **Skill research.** Takes stock of the skills, plugins and MCP servers you already have for Claude Code and Codex, then looks up only what this project still needs. One tool per job: no second plugin for a job that is already covered, duplicates flagged, at most three new items, each waiting for your yes.
+5. **Preview.** A folder tree with every file marked `new` / `extend` / `skip`, and a diagram of how one plan item flows through verify and review. Nothing is written until you say yes.
+6. **Scaffold.** Fills the templates from your own words. Anything unknown becomes `TODO(ask)` instead of a guess.
+7. **Verify.** Runs `loop/verify.sh` once and reports honestly, even when a brand-new project fails.
 
-Jansori never installs anything during the interview. Tool and skill suggestions are looked up first, capped at three, and each one waits for your yes.
+Jansori installs nothing without your yes for that item, and never disables or removes anything: it suggests, you run the command. The decisions, including what was skipped and why, go into `context/toolchain.md` so later agents don't suggest the same tools again.
 
 ## What you get
 
@@ -115,7 +118,7 @@ The plugin contains only Markdown, JSON and images, no program files. Its two ch
 
 | Command | What it does |
 | --- | --- |
-| `/jansori:interview` | The conversation: style, goal, taste, reality check, preset, tools, preview. |
+| `/jansori:interview` | The conversation: style, goal, taste, reality check, preset, tools, skill research, preview. |
 | `/jansori:scaffold` | Writes or regenerates the skeleton from `.jansori/answers.md`. |
 | `/jansori:verify` | Runs `loop/verify.sh`, reports pass/fail, never weakens a check to pass. |
 | `jansori:reviewer` agent | Read-only: compares the diff with the spec and the plan item. |
@@ -133,6 +136,7 @@ The plugin contains only Markdown, JSON and images, no program files. Its two ch
 - [x] Claude Code and Codex marketplaces from one repo
 - [x] Taste stage and honest reality check
 - [x] Folder tree and pipeline preview before writing
+- [x] Skill research: check what is installed, no duplicate installs
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
 - [ ] Swappable interview voice (today: replace `plugins/jansori/skills/interview/references/persona.md`)
