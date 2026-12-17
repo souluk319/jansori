@@ -14,11 +14,27 @@ An LLM harness setup kit for Claude Code and Codex. It talks with you briefly, t
 | `scaffold` | Writes the skeleton from the answers. Shows the file list and asks before writing. |
 | `verify` | Runs `loop/verify.sh`, reports pass/fail, helps add checks, can call the `reviewer` agent. |
 
-## Try it
+## Install (private repo: your machine needs GitHub access, e.g. `gh auth login` then `gh auth setup-git`)
 ```
-cd your-project
+claude plugin marketplace add souluk319/jansori
+claude plugin install jansori@kugnus
+```
+Then in a project, start Claude Code and type `/jansori:interview`.
+
+## Update
+```
+claude plugin marketplace update kugnus
+claude plugin update jansori@kugnus
+```
+Restart Claude Code after updating.
+
+## Releasing (maintainer)
+Bump `version` in `.claude-plugin/plugin.json` on every release. Installs only update when that string changes.
+Keep `version` out of `marketplace.json`.
+
+## Try without installing
+```
 claude --plugin-dir /path/to/jansori
-# then type:  /jansori:interview
 ```
 
 ## v0.1 scope

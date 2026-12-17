@@ -1,0 +1,12 @@
+{
+  "name": "kugnus",
+  "owner": { "name": "Kugnus" },
+  "description": "Kugnus's Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "jansori",
+      "source": "./",
+      "description": "LLM harness setup kit: a short conversation, then an AGENTS.md / CLAUDE.md / specs / verify skeleton for Claude Code and Codex."
+    }
+  ]
+}
