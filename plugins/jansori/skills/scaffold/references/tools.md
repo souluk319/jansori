@@ -7,12 +7,12 @@ The plugin ships its checks as Markdown, not as program files. Each tool's code 
 | Skeleton check | `tools/check-skeleton.md` | `.jansori/tools/check_skeleton.py` |
 | Skill linker | `tools/link-skills.md` | `.jansori/tools/link_skills.py` |
 | Subscription CLI check | the orchestrate skill's `tools/check-clis.md` | `.agents/skills/subscription-cli/scripts/check_clis.py` |
-| Production (film or page) | the orchestrate skill's `tools/produce.md` | `.agents/skills/subscription-cli/scripts/produce.py` |
+| Generation call | the orchestrate skill's `tools/generate.md` | `.agents/skills/subscription-cli/scripts/generate.py` |
 | Narration | the orchestrate skill's `tools/narrate-codex.md` | `.agents/skills/subscription-cli/scripts/narrate_codex.py` |
 | Video review | the orchestrate skill's `tools/review-video.md` | `.agents/skills/subscription-cli/scripts/review_video.py` |
 | Harness audit | the resystem skill's `tools/audit-harness.md` | `.jansori/tools/audit_harness.py` |
 
-All are Python 3 and work on macOS, Linux and Windows. All but narration use the standard library only. Narration also needs `numpy` and Playwright with Chromium; films and video review need `ffmpeg` and `ffprobe`. Installing those is the user's call: name what is missing and ask first.
+All are Python 3 and work on macOS, Linux and Windows. All but two use the standard library only: narration also needs `numpy` and Playwright with Chromium, and video review needs `ffmpeg` and `ffprobe`. Installing those is the user's call: name what is missing and ask first.
 
 ## 1. Find Python
 

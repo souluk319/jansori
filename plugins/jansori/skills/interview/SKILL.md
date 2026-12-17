@@ -102,8 +102,8 @@ If the user wants no extra skills, record that in one line and move on.
 
 ## Stage 8 — Subscription CLIs (optional)
 
-Ask this only if the project produces films or illustrated pages, or reviews videos, or the user brings up codex, agy (Gemini) or grok. One question: "Should agents here produce finished films and pages with the CLIs you're signed in to (ChatGPT, Gemini, Grok subscriptions) instead of a paid API?"
-On yes, follow the `orchestrate` skill's steps 1–3 (check the CLIs read-only, ask which CLI does which part, ask voice, output folder and how many calls before asking). Record the result under `## Orchestration` in `.jansori/answers.md`: the CLI status lines and one row per job (job, CLI, path state). Scaffold writes the files. On no, record "none" in one line and move on.
+Ask this only if the project makes images, video, GIFs or narration, or reviews videos, or the user brings up codex, agy (Gemini) or grok. One question: "Should agents here make media with the CLIs you're signed in to (ChatGPT, Gemini, Grok subscriptions) instead of a paid API?"
+On yes, follow the `orchestrate` skill's steps 1–3 (check the CLIs read-only, ask which job goes where, ask voice, output folder and how many calls before asking). Record the result under `## Orchestration` in `.jansori/answers.md`: the CLI status lines and one row per job (job, CLI, path state). Scaffold writes the files. On no, record "none" in one line and move on.
 
 ## Stage 9 — Hand off
 
