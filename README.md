@@ -12,7 +12,7 @@ An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation 
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-111111)](#install-in-codex)
 [![Stars](https://img.shields.io/github/stars/souluk319/jansori?style=flat)](https://github.com/souluk319/jansori/stargazers)
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 [What it does](#what-it-does) · [Install](#install) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Orchestration](#orchestration-mode) · [Resystem](#resystem-an-existing-project) · [Commands](#commands) · [Roadmap](#roadmap)
 
@@ -54,7 +54,7 @@ claude plugin marketplace add souluk319/jansori
 claude plugin install jansori@kugnus
 ```
 
-> Claude's official marketplace hasn't approved the orchestration's multimedia generation and output for now. To use it, install Jansori from this personal marketplace (`kugnus`) with the two lines above.
+> Claude's official marketplace keeps rejecting Jansori over the orchestration's multimedia generation and output. Cutting the feature to get listed isn't an option, so install Jansori separately from this personal marketplace (`kugnus`) with the two lines above.
 
 Open Claude Code in your project folder and run:
 
@@ -162,7 +162,7 @@ The `existing-code` preset also drafts path rules in `.claude/rules/` and a proj
 
 ## Orchestration mode
 
-> Claude's official marketplace hasn't approved this feature for now. To use it, install from the personal marketplace (`kugnus`), as in [Install](#install).
+> Claude's official marketplace keeps rejecting Jansori over this feature, and the feature stays as it is. Install separately from the personal marketplace (`kugnus`), as in [Install](#install).
 
 If you pay for ChatGPT, Gemini or Grok, their CLIs can make images, videos and narration on that subscription, with no API key. Agents just don't know how. `/jansori:orchestrate` (or step 5 of the interview) writes it down once:
 
