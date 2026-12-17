@@ -28,6 +28,8 @@ Write findings under `## Detected` in `.jansori/answers.md`. Never ask the user 
 
 If an `AGENTS.md` or `CLAUDE.md` already exists, tell the user and ask whether to extend it or start fresh. Never overwrite without a yes.
 
+If the project already has a substantial agent setup (long instruction files, several skills or rule files, settings for more than one agent) and the user says it isn't working for them, suggest `/jansori:resystem` instead: it reviews what is there and redesigns it on a new branch. Go on with the interview if they prefer.
+
 ## Stage 1 — Ice-breaking: how this person works
 
 Pick 5–7 questions from `references/questions.md` § Stage 1. Adapt wording to the persona. Light, chatty, one at a time.

@@ -8,6 +8,7 @@ The plugin ships its checks as Markdown, not as program files. Each tool's code 
 | Skill linker | `tools/link-skills.md` | `.jansori/tools/link_skills.py` |
 | Subscription CLI check | the orchestrate skill's `tools/check-clis.md` | `.agents/skills/subscription-cli/scripts/check_clis.py` |
 | Generation call | the orchestrate skill's `tools/generate.md` | `.agents/skills/subscription-cli/scripts/generate.py` |
+| Harness audit | the resystem skill's `tools/audit-harness.md` | `.jansori/tools/audit_harness.py` |
 
 All are Python 3, standard library only, and work on macOS, Linux and Windows.
 
@@ -48,7 +49,7 @@ PY .jansori/tools/link_skills.py .
 PY .jansori/tools/check_skeleton.py .
 ```
 
-The orchestrate tools run the same way; their arguments are in the orchestrate skill.
+The orchestrate and resystem tools run the same way; their arguments are in those skills.
 
 Report what it printed. Fix every `error:` line, run it again, and list the `warn:` lines in your report. Do not edit the tool to make a check pass.
 

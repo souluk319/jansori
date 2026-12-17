@@ -4,7 +4,7 @@
 
 **A short conversation first. Then a project your coding agents can actually finish.**
 
-An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation Jansori sets up the project, picks the tools it needs without piling on duplicates, and teaches your agents to make images, video and narration with the CLIs you already pay for.
+An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation Jansori sets up the project, picks the tools it needs without piling on duplicates, and teaches your agents to make images, video and narration with the CLIs you already pay for. For a project already under way, it reviews the agent setup and redesigns it.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2Fplugins%2Fjansori%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](plugins/jansori/.claude-plugin/plugin.json)
@@ -14,7 +14,7 @@ An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation 
 
 **English** · [한국어](README.ko.md)
 
-[What it does](#what-it-does) · [Install](#install) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Orchestration](#orchestration-mode) · [Commands](#commands) · [Roadmap](#roadmap)
+[What it does](#what-it-does) · [Install](#install) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Orchestration](#orchestration-mode) · [Resystem](#resystem-an-existing-project) · [Commands](#commands) · [Roadmap](#roadmap)
 
 </div>
 ---
@@ -36,8 +36,9 @@ Jansori ("잔소리", Korean for the nagging that keeps you on track) fixes all 
 | 1 | **Setup interview** | Your working style, goal and taste, an honest reality check against your machine, and a skeleton both agents read. |
 | 2 | **Skill research** | What you already have, what this project still needs, one tool per job, nothing installed without your yes. |
 | 3 | **Orchestration** (optional) | Media jobs routed to the codex, agy and grok CLIs you are signed in to, with the exact calls written into the project. |
+| 4 | **Resystem** (existing projects) | A review of the agent setup you already have, a cleaner redesign, and changes applied on a new branch only where you say yes. |
 
-The same habits run through all three:
+The same habits run through all four:
 
 - **One question at a time.** Web pages and games get a deeper taste round: references you like and hate, mood, look and feel, the first five seconds.
 - **Not a yes-man.** It reads your machine (read-only), sizes the job, and says plainly what runs locally, where you'll need a GPU, the cloud or a paid API, and what will block you. Then it offers a smaller first version.
@@ -170,6 +171,47 @@ Rules written into the project:
 
 On Windows: run Python as `python` or `py -3`, find codex as `codex.exe` then `codex.cmd`, send prompts on stdin, and keep output in UTF-8 (the scripts do this). The scripts are written for Windows but have only been run on Linux.
 
+## Resystem an existing project
+
+Deep into a project and the agent setup has turned messy? `/jansori:resystem` reviews it and redesigns it. It works on any project, not only one Jansori set up.
+
+```mermaid
+flowchart LR
+  A["Review<br/>read-only"] --> B["Redesign plan<br/>keep, merge, delete, add"]
+  B --> C{"Your yes,<br/>file by file"}
+  C --> D["New branch<br/>jansori/resystem-date"]
+  D --> E["Audit again,<br/>run checks, report"]
+```
+
+1. **Review (read-only).** It reads `CLAUDE.md`, `AGENTS.md`, `.claude/` rules, skills, hooks and settings, Cursor, Copilot, Gemini and Codex files, and MCP server names (never keys or settings), and looks at four areas:
+
+   | Area | What it catches |
+   | --- | --- |
+   | Instructions | Files over ~200 lines, commands and paths that no longer exist, the wrong package manager, rules that contradict each other, one rule copied into several files, progress logs in files loaded every session |
+   | Tools | The same skill in two places, skills doing the same job, MCP servers set up more than once, a key written into a committed file |
+   | Verification | No test, lint or typecheck command, instructions that never say which check to run, no CI |
+   | Context | No project map, no plan file, no build or run commands |
+
+2. **Redesign plan.** Every item gets keep, merge, delete, add or suggest, with a reason, shown as a table, a folder tree and the pipeline. Nothing has changed yet.
+3. **Apply.** On a new branch, one file at a time, each with your yes. Then it runs the audit again and shows before and after.
+
+On a messy sample project, the audit prints:
+
+```text
+error: [instructions] instructions: instructions say npm, yarn but the lockfile is pnpm
+error: [instructions] instructions: names `make e2e` but the Makefile has no such target
+warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with different files; keep one and link the other
+17 findings: instructions 9, tools 4, verification 2, context 2
+```
+
+Safety rules:
+
+- **Never on your branch.** Changes go to `jansori/resystem-<date>`, committed locally and never pushed. Keep it with `git merge`, throw it away with `git branch -D`.
+- **Your uncommitted work stays yours.** If the tree isn't clean, it asks you to commit or stash first and doesn't do it for you.
+- **Not a git repo?** It says so and lets you stop, or back up each file before it changes.
+- **Outside the project, suggest only.** Plugins, personal skills and global settings are never changed. You get the command.
+- **Keys are never shown.** A key found in a committed file is reported by file name only, with a note to move it to an environment variable and rotate it.
+
 ## Commands
 
 | Command | What it does |
@@ -177,6 +219,7 @@ On Windows: run Python as `python` or `py -3`, find codex as `codex.exe` then `c
 | `/jansori:interview` | The whole conversation: setup interview, skill research, orchestration (optional), preview. |
 | `/jansori:scaffold` | Writes or regenerates the skeleton from `.jansori/answers.md`. |
 | `/jansori:orchestrate` | Orchestration on its own, in any project: checks sign-in, routes jobs, writes the calls and rules. |
+| `/jansori:resystem` | For a project already under way: reviews the agent setup read-only, proposes a redesign, applies approved items on a new branch. |
 | `/jansori:verify` | Runs `loop/verify.sh`, reports pass/fail, never weakens a check to pass. |
 | `jansori:reviewer` agent | Read-only: compares the diff with the spec and the plan item. |
 
@@ -189,7 +232,7 @@ On Windows: run Python as `python` or `py -3`, find codex as `codex.exe` then `c
 
 ## Under the hood
 
-The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check and the generation call) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`). Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
+The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`). Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
 ## Roadmap
 
@@ -199,6 +242,7 @@ The plugin contains only Markdown, JSON and images, no program files. Its tools 
 - [x] Folder tree and pipeline preview before writing
 - [x] Skill research: check what is installed, no duplicate installs
 - [x] Orchestration: media jobs on your codex, agy and grok subscriptions
+- [x] Resystem: review and redesign the agent setup of an existing project, on a new branch
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
 - [ ] Swappable interview voice (today: replace `plugins/jansori/skills/interview/references/persona.md`)

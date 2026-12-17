@@ -4,7 +4,7 @@
 
 **짧은 대화 먼저. 그다음, 코딩 에이전트가 끝까지 해낼 수 있는 프로젝트.**
 
-**Claude Code**와 **Codex**를 위한 LLM 하네스 셋업 키트예요. 대화 한 번으로 프로젝트를 셋업하고, 필요한 도구를 중복 없이 고르고, 이미 구독 중인 CLI로 이미지·영상·나레이션을 만드는 법을 에이전트에게 알려 줍니다.
+**Claude Code**와 **Codex**를 위한 LLM 하네스 셋업 키트예요. 대화 한 번으로 프로젝트를 셋업하고, 필요한 도구를 중복 없이 고르고, 이미 구독 중인 CLI로 이미지·영상·나레이션을 만드는 법을 에이전트에게 알려 줍니다. 이미 진행 중인 프로젝트라면 에이전트 세팅을 점검하고 다시 설계합니다.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsouluk319%2Fjansori%2Fmain%2Fplugins%2Fjansori%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=orange)](plugins/jansori/.claude-plugin/plugin.json)
@@ -14,7 +14,7 @@
 
 [English](README.md) · **한국어**
 
-[하는 일](#하는-일) · [설치](#설치) · [동작 방식](#동작-방식) · [만들어지는 것](#만들어지는-것) · [오케스트레이션](#오케스트레이션-모드) · [명령어](#명령어) · [로드맵](#로드맵)
+[하는 일](#하는-일) · [설치](#설치) · [동작 방식](#동작-방식) · [만들어지는 것](#만들어지는-것) · [오케스트레이션](#오케스트레이션-모드) · [리시스템](#진행-중인-프로젝트-리시스템) · [명령어](#명령어) · [로드맵](#로드맵)
 
 </div>
 ---
@@ -36,8 +36,9 @@ Jansori(잔소리)는 코드를 쓰기 전에, 대화 한 번으로 이 세 가�
 | 1 | **셋업 인터뷰** | 작업 스타일, 목표, 취향, 내 컴퓨터 기준의 솔직한 현실 점검, 두 에이전트가 함께 읽는 골격 |
 | 2 | **스킬 리서치** | 이미 있는 것, 이 프로젝트에 아직 필요한 것, 일 하나에 도구 하나, 동의 없이는 설치 안 함 |
 | 3 | **오케스트레이션** (선택) | 로그인된 codex, agy, grok CLI에 미디어 작업을 배정하고 정확한 호출법을 프로젝트에 적어 둠 |
+| 4 | **리시스템** (진행 중인 프로젝트) | 지금 쓰는 에이전트 세팅 점검, 더 깔끔한 재설계, 동의한 것만 새 브랜치에 적용 |
 
-세 단계 모두 같은 원칙으로 움직입니다.
+네 단계 모두 같은 원칙으로 움직입니다.
 
 - **한 번에 하나씩 묻습니다.** 웹페이지나 게임이면 취향을 더 깊게 묻습니다. 좋아하는 레퍼런스와 싫은 것, 분위기, 룩앤필, 첫 5초.
 - **예스맨이 아닙니다.** 컴퓨터 사양을 읽기만 하고, 작업 규모를 가늠해서 로컬로 되는 범위, GPU·클라우드·유료 API가 필요한 지점, 막힐 만한 것을 솔직하게 말합니다. 그리고 더 작은 첫 버전을 제안합니다.
@@ -170,6 +171,47 @@ ChatGPT, Gemini, Grok을 구독 중이면 각 CLI로 API 키 없이 그 구독�
 
 Windows: Python은 `python`이나 `py -3`, codex는 `codex.exe` 다음 `codex.cmd` 순서로 찾고, 프롬프트는 stdin으로 넘기고, 출력은 UTF-8로 (스크립트가 이렇게 합니다). 스크립트는 Windows를 고려해 썼지만 Linux에서만 실행해 봤습니다.
 
+## 진행 중인 프로젝트 리시스템
+
+프로젝트가 한참 진행됐는데 에이전트 세팅이 엉망이 됐다면 `/jansori:resystem`이 점검하고 다시 설계합니다. Jansori로 만든 프로젝트가 아니어도 됩니다.
+
+```mermaid
+flowchart LR
+  A["점검<br/>읽기만"] --> B["재설계 계획<br/>유지, 합치기, 삭제, 추가"]
+  B --> C{"파일마다<br/>동의"}
+  C --> D["새 브랜치<br/>jansori/resystem-날짜"]
+  D --> E["다시 점검,<br/>검사 실행, 보고"]
+```
+
+1. **점검 (읽기만).** `CLAUDE.md`, `AGENTS.md`, `.claude/`의 규칙·스킬·훅·설정, Cursor·Copilot·Gemini·Codex 파일, MCP 서버 이름(키와 설정값은 절대 안 읽음)을 읽고 네 가지를 봅니다.
+
+   | 영역 | 잡아내는 것 |
+   | --- | --- |
+   | 지시문 | 200줄 넘는 파일, 없어진 명령과 경로, 실제와 다른 패키지 매니저, 서로 충돌하는 규칙, 여러 파일에 복사된 같은 규칙, 매 세션 읽히는 파일 속 진행 기록 |
+   | 도구 | 두 곳에 있는 같은 스킬, 같은 일을 하는 스킬, 여러 번 설정된 MCP 서버, 커밋된 파일에 적힌 키 |
+   | 검증 | 테스트·린트·타입체크 명령이 없음, 어떤 검사를 돌릴지 지시문에 없음, CI 없음 |
+   | 맥락 | 프로젝트 지도 없음, 계획 파일 없음, 빌드·실행 명령 없음 |
+
+2. **재설계 계획.** 항목마다 유지, 합치기, 삭제, 추가, 제안 중 하나와 이유를 표, 폴더 트리, 파이프라인으로 보여 줍니다. 여기까지는 아무것도 바뀌지 않습니다.
+3. **적용.** 새 브랜치에서 파일 하나씩, 매번 동의를 받고 바꿉니다. 끝나면 다시 점검해서 전후를 보여 줍니다.
+
+지저분한 샘플 프로젝트에서 점검 결과는 이렇습니다.
+
+```text
+error: [instructions] instructions: instructions say npm, yarn but the lockfile is pnpm
+error: [instructions] instructions: names `make e2e` but the Makefile has no such target
+warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with different files; keep one and link the other
+17 findings: instructions 9, tools 4, verification 2, context 2
+```
+
+안전 규칙:
+
+- **지금 브랜치는 건드리지 않습니다.** 변경은 `jansori/resystem-<날짜>` 브랜치에 로컬 커밋만 하고 푸시하지 않습니다. 마음에 들면 `git merge`, 아니면 `git branch -D`로 버리면 됩니다.
+- **커밋 안 한 작업은 그대로 둡니다.** 작업 트리가 깨끗하지 않으면 먼저 커밋이나 stash를 부탁하고, 대신 하지 않습니다.
+- **git 저장소가 아니면** 그렇다고 말하고, 멈추거나 파일마다 백업한 뒤 바꾸는 것 중에서 고르게 합니다.
+- **프로젝트 밖은 제안만.** 플러그인, 개인 스킬, 전역 설정은 바꾸지 않고 명령만 알려 줍니다.
+- **키는 보여 주지 않습니다.** 커밋된 파일에서 키를 찾으면 파일 이름만 말하고, 환경 변수로 옮기고 키를 교체하라고 알려 줍니다.
+
 ## 명령어
 
 | 명령 | 하는 일 |
@@ -177,6 +219,7 @@ Windows: Python은 `python`이나 `py -3`, codex는 `codex.exe` 다음 `codex.cm
 | `/jansori:interview` | 대화 전체: 셋업 인터뷰, 스킬 리서치, 오케스트레이션(선택), 미리보기 |
 | `/jansori:scaffold` | `.jansori/answers.md`로 골격을 쓰거나 다시 만듭니다 |
 | `/jansori:orchestrate` | 오케스트레이션만 따로, 어느 프로젝트에서든: 로그인 확인, 작업 배정, 호출법과 규칙 작성 |
+| `/jansori:resystem` | 진행 중인 프로젝트용: 에이전트 세팅을 읽기만 해서 점검, 재설계 제안, 동의한 것만 새 브랜치에 적용 |
 | `/jansori:verify` | `loop/verify.sh` 실행, 통과/실패 보고, 통과하려고 검사를 약하게 만들지 않습니다 |
 | `jansori:reviewer` 에이전트 | 읽기 전용: 변경 내용을 스펙과 계획 항목에 비교합니다 |
 
@@ -189,7 +232,7 @@ Windows: Python은 `python`이나 `py -3`, codex는 `codex.exe` 다음 `codex.cm
 
 ## 내부 동작
 
-플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 도구들(골격 검사, 스킬 연결, 구독 CLI 확인, 생성 호출)은 마크다운 안의 코드로 들어 있습니다. 에이전트가 이 코드를 내 프로젝트(`.jansori/tools/`, 또는 `subscription-cli` 스킬의 `scripts/`)에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(`python3`, `python`, `py -3` 중 하나). Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
+플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 도구들(골격 검사, 스킬 연결, 구독 CLI 확인, 생성 호출, 읽기 전용 하네스 점검)은 마크다운 안의 코드로 들어 있습니다. 에이전트가 이 코드를 내 프로젝트(`.jansori/tools/`, 또는 `subscription-cli` 스킬의 `scripts/`)에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(`python3`, `python`, `py -3` 중 하나). Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
 
 ## 로드맵
 
@@ -199,6 +242,7 @@ Windows: Python은 `python`이나 `py -3`, codex는 `codex.exe` 다음 `codex.cm
 - [x] 쓰기 전 폴더 트리와 파이프라인 미리보기
 - [x] 스킬 리서치: 설치된 것부터 확인, 중복 설치 방지
 - [x] 오케스트레이션: codex, agy, grok 구독으로 미디어 작업
+- [x] 리시스템: 진행 중인 프로젝트의 에이전트 세팅을 점검하고 새 브랜치에서 재설계
 - [ ] `autonomous` 프리셋: 멈춤 조건과 안전장치를 갖춘 랄프식 루프로 계획을 끝까지 실행
 - [ ] `multi-agent` 프리셋: 워크트리, 파일 담당, PR 템플릿, 다른 에이전트의 리뷰 등 GitHub 협업 규칙
 - [ ] 인터뷰 말투 바꾸기 (지금은 `plugins/jansori/skills/interview/references/persona.md`를 교체)
