@@ -23,6 +23,7 @@ It removes API keys from the environment, makes a fresh output folder, and print
 | --- | --- | --- |
 | `PASS` | A new, valid file is in the output folder | Use it. If `path_verified` is false, tell the user this path is new |
 | `QUOTA` | The subscription limit was hit | Stop and report. Don't retry or switch |
+| `NEEDS_APPROVAL` | The CLI refused a tool it had to ask about | Tell the user which tool (see `log_tail`). They choose: run the prompt in that CLI themselves, or allow that one tool for that folder in the CLI's own settings. Don't retry with an approve-all flag |
 | `UNVERIFIED` | The CLI said it finished but no file proves it | Read `log_tail`, report; don't claim it worked |
 | `FAIL` | Error, timeout or bad file | Read `log_tail`, report |
 
@@ -57,6 +58,6 @@ It writes `<dir>/review.json` and `review.md`. Exit 0 means the requested checks
 ## Rules
 
 - No API keys, no paid API, no other provider or voice without the user's word.
-- `grok --always-approve` only in a new, empty folder made for that call.
+- Never pass a flag or setting that approves tools for the user (no approve-all, skip-permissions or accept-edits mode). A refused tool goes back to the user.
 - Never read, print or store tokens or auth files.
 - A person decides a voice's gender and approves the result. A model's review is not approval.

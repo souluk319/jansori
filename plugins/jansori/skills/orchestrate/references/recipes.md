@@ -6,8 +6,8 @@ How to call `codex`, `agy` (Antigravity, Gemini) and `grok` that the user is alr
 
 | Provider | Job | State |
 | --- | --- | --- |
-| grok | Image | **Verified**: 1024x1024 JPG saved in the given folder (about 52 s) |
-| grok | Video | **Verified**: 6 s, 480x480, H.264 + AAC, saved in the given folder (about 122 s) |
+| grok | Image | **Verified with an approve-all flag that is no longer used**: 1024x1024 JPG saved in the given folder (about 52 s). Not yet run with the current call |
+| grok | Video | **Verified with an approve-all flag that is no longer used**: 6 s, 480x480, H.264 + AAC, saved in the given folder (about 122 s). Not yet run with the current call |
 | codex | Narration (GPT Live voice) | **Verified** in production with a subscription login: `narration-codex.md` |
 | codex | Image | Call connects; file saving **unverified** (usage limit hit during testing) |
 | agy | Audio-visual review of an MP4 | **Verified** in use: `review-agy.md` |
@@ -52,19 +52,23 @@ Run every call from the output folder, with the API keys removed.
 codex exec --skip-git-repo-check -s workspace-write -C <out_dir> --json -
 ```
 
-**grok** (image or video). `--always-approve` approves every tool the agent wants to run, so run it only in a new, empty folder made for this one call:
+**grok** (image or video). No approve-all flag. One named rule lets it write files inside the output folder and nowhere else; anything else it must ask about is refused in a headless run, and `generate.py` reports that as `NEEDS_APPROVAL`. grok also keeps its own copy of each file in its session folder, and `generate.py` copies new ones from there:
 
 ```text
-grok -p "<task>" --cwd <empty_out_dir> --always-approve --output-format json
+grok -p "<task>" --cwd <new_out_dir> --allow "Write(<out_dir>/**)" --output-format json
 ```
 
-**agy** (image, review, research). `--add-dir` and `--mode accept-edits` come from the user's working setup, not from the headless docs; in testing the log still showed `permission_mode: request-review`, so saving files may be blocked:
+**agy** (image, review, research). No `--mode` and no approve-all flag: the user's own agy mode and rules apply. `--add-dir` makes the output folder part of the workspace. Per the headless docs, an approval the run can't get is "soft-denied": the run goes on, exits 0 and names the tool on stderr, which `generate.py` reports as `NEEDS_APPROVAL`:
 
 ```text
-agy -p "<task>" --add-dir <out_dir> --mode accept-edits --output-format stream-json --print-timeout <N>s
+agy -p "<task>" --add-dir <out_dir> --output-format stream-json --print-timeout <N>s
 ```
 
 agy's stdout is JSON Lines. Success is the line with `event == "result"` and `result.status == "SUCCESS"`; the answer is `result.response`. Lines with `step_update.step_type == "tool"` and `state == "DONE"` record the tools it ran. Pick the model with `--model`; list models with `agy models`.
+
+Never add a flag, mode or setting that approves tools for the user (approve-all, skip-permissions, accept-edits or automatic-review modes). When a call comes back `NEEDS_APPROVAL`, tell the user which tool the CLI refused and let them choose: run the same prompt in that CLI themselves, where they approve it, or allow that one tool for that one folder in the CLI's own settings. Don't change their settings for them.
+
+**codex** runs in its `workspace-write` sandbox limited to the output folder (`-C <out_dir>`), with the user's own approval settings; no approval flag is passed.
 
 The task text for generation says: use your image (or video) generation tool, save the file in `<out_dir>` (absolute path), do not draw it with code instead, and if you cannot use the tool, only say why.
 

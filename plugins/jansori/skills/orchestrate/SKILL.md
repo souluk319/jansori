@@ -26,7 +26,7 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
    - If narration was chosen: `narrate_codex.py` from `tools/narrate-codex.md`. If video review was chosen: `review_video.py` from `tools/review-video.md`. Same folder, hash-checked.
    - Their dependencies: narration needs `numpy` and Playwright with Chromium; review needs `ffmpeg` and `ffprobe`. Check what is already there (`PY -c "import numpy, playwright"`, `ffmpeg -version`), then name what is missing and ask before installing anything. Without a yes, write the scripts anyway and say which runs will fail until it is installed.
    - `context/orchestration.md` from `templates/orchestration.md`, one row per chosen job, for example:
-     `| Image | grok | \`python3 .agents/skills/subscription-cli/scripts/generate.py grok image "<prompt>"\` | \`outputs/grok/<time>/\` | verified |`
+     `| Image | grok | \`python3 .agents/skills/subscription-cli/scripts/generate.py grok image "<prompt>"\` | \`outputs/grok/<time>/\` | unverified |`
      Narration: `| Narration | codex | \`python3 .agents/skills/subscription-cli/scripts/narrate_codex.py --scenes <scenes.json> --out-dir <dir>\` | \`<dir>/<id>.wav\` | verified |`
      Review: `| Video review | agy | \`python3 .agents/skills/subscription-cli/scripts/review_video.py <video.mp4> --out-dir <dir> --script <scenes.json>\` | \`<dir>/review.json\` | verified |`
    - In `AGENTS.md`, under rules, one line: "Media jobs (image, video, narration, review) go through the subscription CLIs: read `context/orchestration.md` and the `subscription-cli` skill before calling any of them. Never switch to a paid API or another provider without asking." Create no AGENTS.md here if it doesn't exist; tell the user to run the interview first, or write only the skill and the context file.
@@ -37,7 +37,7 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
 ## Never
 
 - Use or set an API key, or fall back to a paid API, another provider or another voice without the user's word.
-- Run `grok --always-approve` anywhere but a new, empty folder made for that one call.
+- Pass any flag or setting that approves tools for the user (no approve-all, skip-permissions or accept-edits mode, and no Codex approval policy that turns requests off). A refused tool is the user's call: report `NEEDS_APPROVAL` and ask.
 - Decide a voice's gender, or call a model's review "approved". A person listens and approves.
 - Treat a CLI's exit code or "done" message as success. Success is a valid file on disk.
 - Work around a limit. `QUOTA` means stop and report.

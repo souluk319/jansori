@@ -6,7 +6,7 @@ How to install and run it: the scaffold skill's `references/tools.md` (same step
 
 Needs Python 3, `numpy`, and Playwright with Chromium (`pip install numpy playwright`, then `playwright install chromium`). Installing them is the user's call: name them and ask first. `--list-voices` needs only codex. Every recorded line spends codex quota.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `4fd46c8c41aabe73ae48c7177e16af8376163c5459c33bef5581fadf00709a7e`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `30b571ab07ddc538f31affe8635f37269205bbb056194a072b6cab2a44a832d9`
 
 ```python
 """Jansori narration: codex subscription (GPT Live voice) -> one WAV per line, with no API key.
@@ -198,6 +198,16 @@ def log(*a) -> None:
     print(dt.datetime.now().strftime("%H:%M:%S"), *a, flush=True)
 
 
+# Every request the app server makes of this client is declined: narration needs no tool,
+# file change or extra permission, and this script never approves anything for the user.
+DECLINE = {
+    "item/commandExecution/requestApproval": {"decision": "decline"},
+    "item/fileChange/requestApproval": {"decision": "decline"},
+    "item/permissions/requestApproval": {"permissions": {}},
+    "mcpServer/elicitation/request": {"action": "decline", "content": None},
+}
+
+
 class AppServer:
     def __init__(self) -> None:
         exe = shutil.which("codex.exe") or shutil.which("codex.cmd") or shutil.which("codex")
@@ -212,19 +222,29 @@ class AppServer:
                                   stderr=subprocess.DEVNULL, text=True, encoding="utf-8", env=env)
         self.q: "queue.Queue[dict]" = queue.Queue()
         self.pending: list[dict] = []
+        self.declined: list[str] = []
         self._id = 0
+        self._lock = threading.Lock()
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self) -> None:
         for line in self.p.stdout:  # type: ignore[union-attr]
             try:
-                self.q.put(json.loads(line))
+                d = json.loads(line)
             except ValueError:
-                pass
+                continue
+            if "method" in d and "id" in d and "result" not in d and "error" not in d:
+                self.declined.append(str(d["method"]))
+                res = DECLINE.get(d["method"])
+                self.send({"id": d["id"], "result": res} if res is not None else
+                          {"id": d["id"], "error": {"code": -32601, "message": "declined by jansori_narration"}})
+                continue
+            self.q.put(d)
 
     def send(self, d: dict) -> None:
-        self.p.stdin.write(json.dumps(d, ensure_ascii=False) + "\n")  # type: ignore[union-attr]
-        self.p.stdin.flush()  # type: ignore[union-attr]
+        with self._lock:
+            self.p.stdin.write(json.dumps(d, ensure_ascii=False) + "\n")  # type: ignore[union-attr]
+            self.p.stdin.flush()  # type: ignore[union-attr]
 
     def call(self, method: str, params: dict, timeout: float = 20.0) -> dict:
         self._id += 1
@@ -299,7 +319,7 @@ class Session:
             print(f"UNSUPPORTED VOICE: '{self.voice}' is not in the runtime v3 voice list.", file=sys.stderr)
             print("supported v3 voices: " + ", ".join(v3), file=sys.stderr)
             raise TtsError(4, f"voice '{self.voice}' unsupported")
-        t = srv.call("thread/start", {"ephemeral": True, "cwd": os.getcwd(), "approvalPolicy": "never",
+        t = srv.call("thread/start", {"ephemeral": True, "cwd": os.getcwd(), "approvalPolicy": "on-request",
                                       "sandbox": "read-only"})
         self.tid = t["thread"]["id"]
         if isinstance(t.get("model"), str):
@@ -740,6 +760,7 @@ def main() -> int:
     finally:
         sess.meta["data_channel_event_types"] = sess.dc_event_types
         sess.meta["playback_finished_signal_seen"] = sess.playback_signal_seen
+        sess.meta["app_server_requests_declined"] = sess.srv.declined
         sess.close()
         if a.debug_dump:
             Path(a.debug_dump).write_text(json.dumps(sess.debug, ensure_ascii=False, indent=1), encoding="utf-8")
