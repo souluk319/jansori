@@ -1,0 +1,31 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, Codex, others) working in this repository.
+Status and progress live in `IMPLEMENTATION_PLAN.md`, not here.
+
+## Project
+{{one_sentence_goal}}
+Users: {{who_uses_it}}
+Specs: `specs/` (source of truth for what to build). Do not change specs without asking.
+
+## Commands
+- Install: `{{install_cmd}}`
+- Run: `{{run_cmd}}`
+- Verify (must pass before a task is done): `./loop/verify.sh`
+
+## How to work here
+1. Read `IMPLEMENTATION_PLAN.md`, take the top unchecked item. One item at a time.
+2. Read the related spec in `specs/` before changing code.
+3. Make the change, run `./loop/verify.sh`. Not done until it passes.
+4. Tick the item in `IMPLEMENTATION_PLAN.md` and add one line on what changed. Add new findings as new items.
+
+## Working with this user
+{{working_style_summary}}
+
+## Rules
+{{rules_from_interview}}
+- Never commit secrets. Never push to the default branch directly.
+- Ask before adding a dependency, deleting files, or touching: {{do_not_touch}}
+
+## Project map
+{{project_map_or_remove}}
