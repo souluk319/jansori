@@ -1,0 +1,12 @@
+{
+  "name": "kugnus",
+  "interface": { "displayName": "Kugnus" },
+  "plugins": [
+    {
+      "name": "jansori",
+      "source": { "source": "url", "url": "https://github.com/souluk319/jansori.git", "ref": "main" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

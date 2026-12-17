@@ -21,6 +21,13 @@ claude plugin install jansori@kugnus
 ```
 Then in a project, start Claude Code and type `/jansori:interview`.
 
+## Install in Codex
+```
+codex plugin marketplace add souluk319/jansori
+```
+Then restart the ChatGPT desktop app, open the Plugins Directory, choose the Kugnus marketplace and install Jansori.
+Codex files: `plugin.json` (root) and `.agents/plugins/marketplace.json`. Claude files: `.claude-plugin/`. Skills in `skills/` are shared.
+
 ## Update
 ```
 claude plugin marketplace update kugnus
@@ -29,7 +36,7 @@ claude plugin update jansori@kugnus
 Restart Claude Code after updating.
 
 ## Releasing (maintainer)
-Bump `version` in `.claude-plugin/plugin.json` on every release. Installs only update when that string changes.
+Bump `version` in both `.claude-plugin/plugin.json` and the root `plugin.json` on every release (keep them equal). Installs only update when that string changes.
 Keep `version` out of `marketplace.json`.
 
 ## Try without installing
