@@ -234,6 +234,8 @@ warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with 
 
 플러그인에는 마크다운, JSON, 이미지만 들어 있고 실행 파일은 없습니다. 도구들(골격 검사, 스킬 연결, 구독 CLI 확인, 생성 호출, 읽기 전용 하네스 점검)은 마크다운 안의 코드로 들어 있습니다. 에이전트가 이 코드를 내 프로젝트(`.jansori/tools/`, 또는 `subscription-cli` 스킬의 `scripts/`)에 쓰고, 플러그인에 적힌 SHA-256과 맞는지 확인한 뒤 거기서 실행합니다. 그래서 무엇이 실행되는지 직접 읽어 볼 수 있습니다. Python 3이 필요합니다(`python3`, `python`, `py -3` 중 하나). Python이 없으면 에이전트가 같은 항목을 체크리스트로 직접 확인하고 그렇다고 알려 줍니다. `loop/verify.sh`는 bash 스크립트라서 Windows에서는 Git Bash나 WSL에서 실행하세요.
 
+읽고 보내는 것: 구독 CLI 확인과 생성 호출은 codex, agy, grok 프로세스에 환경 변수를 넘기면서 이름이 `_API_KEY`로 끝나는 변수를 모두 뺍니다. 그래야 각 CLI가 구독 로그인을 씁니다. 키를 출력하거나 저장하거나 보내지 않습니다. 플러그인 코드는 직접 네트워크에 연결하지 않습니다. 내 내용이 컴퓨터 밖으로 나가는 건 작업을 실행할 때 codex, agy, grok CLI가 각자의 서비스로 보내는 프롬프트뿐입니다.
+
 ## 로드맵
 
 - [x] 셋업 인터뷰, 골격 작성, 검증, 리뷰어

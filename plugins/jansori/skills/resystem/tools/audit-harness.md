@@ -4,7 +4,7 @@ Reads any project's agent setup (Claude Code, Codex, Cursor, Copilot, Gemini, Wi
 
 How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.jansori/tools/audit_harness.py` in the user's project, then run it with the project root as the argument (add `--json` for the raw result).
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `10b21c257bc9d064231ddd0ba488ac7282ea7c307bd5da033d5d0844374d3d51`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `7172bbe9efa431e0bf81f7285abc15bb36d196ff1911fc5b7741114d3e4f9606`
 
 ```python
 """Jansori harness audit. Usage: python3 audit_harness.py [project_root] [--json]
@@ -67,7 +67,7 @@ def skills(root):
             md = s / "SKILL.md"
             if md.is_file():
                 text = read(md)
-                m = re.search(r"^description:\s*(.+)$", text, re.M)
+                m = re.search(r"^description:\s*(.+)", text, re.M)
                 found.setdefault(s.name, []).append({
                     "where": base, "link": s.is_symlink(),
                     "real": str(md.resolve()), "description": (m.group(1).strip() if m else "")})
@@ -220,7 +220,7 @@ def audit(root):
     if "[tool.pytest" in read(root / "pyproject.toml"):
         checks.append("pyproject.toml pytest")
     ci = [rel(root, p) for p in files if rel(root, p).startswith((".github/workflows/", ".gitlab-ci", ".circleci/"))]
-    tests = [p for p in files if re.search(r"(^|/)(tests?|__tests__|spec)/|[._-](test|spec)\.\w+$", rel(root, p))]
+    tests = [p for p in files if re.search(r"(^|/)(tests?|__tests__|spec)/|[._-](test|spec)\.\w+\Z", rel(root, p))]
     inventory["verification"] = checks + (["CI: " + ", ".join(ci)] if ci else []) + [f"{len(tests)} test files"]
     if not checks:
         add("verification", "error", ".", "no check command found (test, lint, typecheck or a verify script); agents can't prove a change works")
@@ -243,7 +243,7 @@ def audit(root):
         add("context", "warn", ".", "no plan file; what is done and what is next lives only in chat history")
     if instr and not re.search(r"\b(npm|pnpm|yarn|bun|make|python|pytest|cargo|go|uv|poetry|gradle|mvn)\b", alltext):
         add("context", "warn", "instructions", "instructions give no build or run commands")
-    status = re.findall(r"^.*\b(done|completed|in progress|wip|✅|☑)\b.*$", "\n".join(t for r, t in texts.items() if r.endswith(("CLAUDE.md", "AGENTS.md"))), re.I | re.M)
+    status = re.findall(r"^.*\b(done|completed|in progress|wip|✅|☑)\b.*", "\n".join(t for r, t in texts.items() if r.endswith(("CLAUDE.md", "AGENTS.md"))), re.I | re.M)
     if len(status) >= 5:
         add("instructions", "warn", "CLAUDE.md/AGENTS.md", f"{len(status)} progress lines in an instruction file; progress belongs in a plan file")
 
