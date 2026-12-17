@@ -7,7 +7,7 @@ description: Sets up a project so its agent can hand image, video, narration and
 
 Agents don't know how to drive `codex`, `agy` or `grok` without a human explaining it every time. This skill writes that knowledge into the project once, so any agent (Claude Code or Codex) finds it there.
 
-Read `references/recipes.md` first: it has what works, what is unverified, the calls, and the rules for every call. `references/narration-codex.md` and `references/review-agy.md` hold the two longer recipes. Code for the two scripts is in `tools/`, installed the same way as the scaffold skill's tools (its `references/tools.md`).
+Read `references/recipes.md` first: it has what works, what is unverified, the calls, and the rules for every call. `references/narration-codex.md` and `references/review-agy.md` hold the two longer recipes and the rules behind them. Code for the four scripts is in `tools/` (CLI check, image/video call, narration, video review), installed the same way as the scaffold skill's tools (its `references/tools.md`).
 
 Run it on its own in a project, or from the interview (Stage 8) and scaffold.
 
@@ -23,13 +23,16 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
    - `.agents/skills/subscription-cli/SKILL.md` from `templates/skill-subscription-cli.md`.
    - `.agents/skills/subscription-cli/references/`: copy `references/recipes.md`, and `narration-codex.md` / `review-agy.md` if those jobs were chosen, unchanged.
    - `.agents/skills/subscription-cli/scripts/check_clis.py` (step 1) and `generate.py` from `tools/generate.md`, both hash-checked.
+   - If narration was chosen: `narrate_codex.py` from `tools/narrate-codex.md`. If video review was chosen: `review_video.py` from `tools/review-video.md`. Same folder, hash-checked.
+   - Their dependencies: narration needs `numpy` and Playwright with Chromium; review needs `ffmpeg` and `ffprobe`. Check what is already there (`PY -c "import numpy, playwright"`, `ffmpeg -version`), then name what is missing and ask before installing anything. Without a yes, write the scripts anyway and say which runs will fail until it is installed.
    - `context/orchestration.md` from `templates/orchestration.md`, one row per chosen job, for example:
      `| Image | grok | \`python3 .agents/skills/subscription-cli/scripts/generate.py grok image "<prompt>"\` | \`outputs/grok/<time>/\` | verified |`
-     Narration and review rows point to their recipe file instead of a one-line call.
+     Narration: `| Narration | codex | \`python3 .agents/skills/subscription-cli/scripts/narrate_codex.py --scenes <scenes.json> --out-dir <dir>\` | \`<dir>/<id>.wav\` | verified |`
+     Review: `| Video review | agy | \`python3 .agents/skills/subscription-cli/scripts/review_video.py <video.mp4> --out-dir <dir> --script <scenes.json>\` | \`<dir>/review.json\` | verified |`
    - In `AGENTS.md`, under rules, one line: "Media jobs (image, video, narration, review) go through the subscription CLIs: read `context/orchestration.md` and the `subscription-cli` skill before calling any of them. Never switch to a paid API or another provider without asking." Create no AGENTS.md here if it doesn't exist; tell the user to run the interview first, or write only the skill and the context file.
    - Link the new skill into `.claude/skills/` with the scaffold skill's linker.
    - Add the output folder to `.gitignore` if the user agrees.
-5. **Report** what was written and which rows are unverified. Do not run a generation call to "test" it unless the user asks: each call spends their quota.
+5. **Report** what was written, which rows are unverified, and which dependencies are still missing. Do not run a generation, narration or review call to "test" it unless the user asks: each call spends their quota. `narrate_codex.py --list-voices` and `review_video.py --skip-model` spend none and are fine to run.
 
 ## Never
 

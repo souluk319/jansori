@@ -4,6 +4,8 @@
 
 Recorded in the user's own work. It needs agy quota, and was not run again for Jansori.
 
+Jansori ships a script that does all of this: `tools/review-video.md` (installed as `review_video.py`). This file is the recipe behind it.
+
 ## Call
 
 ```text

@@ -30,7 +30,7 @@ Subscription limits still apply when a CLI is called this way. Report a hit limi
 8. Force UTF-8 output in Python (`sys.stdout.reconfigure(encoding="utf-8")`). On Windows the default code page (for example cp949) raises `UnicodeEncodeError` on CLI logs.
 9. Never read, print, copy or store tokens, auth files or keyring entries. A sign-in check uses the CLI's own status command only.
 
-`scripts/generate.py` (from `../tools/generate.md`) follows all of these for image and video.
+`scripts/generate.py` (from `../tools/generate.md`) follows all of these for image and video; `narrate_codex.py` and `review_video.py` (from `../tools/narrate-codex.md` and `../tools/review-video.md`) follow them for narration and review.
 
 ## Sign-in checks (read-only, no quota)
 

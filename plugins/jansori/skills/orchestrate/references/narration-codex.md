@@ -1,6 +1,6 @@
 # Narration with codex (GPT Live voice)
 
-A ChatGPT subscription login lets `codex` open a GPT Live voice session and save narration as a WAV file, with no API key. This is **not** a one-line `codex exec` call: it is the codex app-server's JSON-RPC protocol plus a WebRTC audio connection. There is no ready-made script for it in Jansori yet; this file is the recipe an agent follows to build one in the user's project.
+A ChatGPT subscription login lets `codex` open a GPT Live voice session and save narration as a WAV file, with no API key. This is **not** a one-line `codex exec` call: it is the codex app-server's JSON-RPC protocol plus a WebRTC audio connection. Jansori ships a script that does all of this: `tools/narrate-codex.md` (installed as `narrate_codex.py`). This file is the recipe behind it, for reading and for fixing things when the protocol changes.
 
 Recorded in the user's own production work: first recording 2026-12-09, last success 2026-12-16 with codex-cli 0.177.4, on a ChatGPT Pro login. Other plans were not tested.
 
@@ -33,7 +33,8 @@ The voice model is GPT Live (realtime `v3`). The `thread_model_reported` value i
 8. Optional: `thread/realtime/appendText` with delivery notes. Then `thread/realtime/appendSpeech` with the line to read.
 9. Record the remote track through an AudioWorklet as 48 kHz mono PCM.
 10. A line is done when the transcript matches the script (ignoring spaces and punctuation) **and** 0.7 s of real silence follows the done signal (2.5 s if no signal comes).
-11. Name the failure when it isn't done: never started speaking, stopped early, transcript mismatch, or extra speech. Retry at most twice, then `thread/realtime/stop`.
+11. Name the failure when it isn't done: never started speaking, stopped early, transcript mismatch, extra speech, or another scene's line mixed in. Retry at most twice in the same session with a note that re-anchors the exact text, then `thread/realtime/stop`.
+12. Before each line, let the session settle: drop audio and events until there is real silence, so the previous line can't bleed into the next.
 
 Write each WAV through a temp file and `os.replace`, as for every output.
 

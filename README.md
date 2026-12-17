@@ -145,7 +145,7 @@ If you pay for ChatGPT, Gemini or Grok, their CLIs can make images, videos and n
 
 1. **Check.** Which of `codex`, `agy` and `grok` are installed and signed in. It only runs their version and sign-in status commands, so it spends no quota, and it never reads or prints tokens or auth files.
 2. **Route.** Which job goes to which CLI, plus the narration voice, the output folder, and how many calls an agent may make before asking.
-3. **Write.** A `subscription-cli` project skill (exact calls, a check script, a generation script, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
+3. **Write.** A `subscription-cli` project skill (exact calls, a check script, a generation script, narration and video-review scripts if you use them, safety rules), a routing table in `context/orchestration.md`, and one rule in `AGENTS.md`.
 
 What works today, from the maintainer's own runs (2026-12-17):
 
@@ -154,12 +154,12 @@ What works today, from the maintainer's own runs (2026-12-17):
 | Image | grok | Verified |
 | Video | grok | Verified (not on free or X Basic tiers) |
 | GIF | grok video + ffmpeg | Verified |
-| Narration (GPT Live voice) | codex | Verified, but not a one-liner (below) |
+| Narration (GPT Live voice) | codex | Verified (script, below) |
 | Video review (watch and listen) | agy | Verified |
 | Image | codex, agy | Unverified: the call connects, but quota ran out before a saved file was seen |
 | Video | agy | Not available |
 
-Narration runs through the codex app-server protocol and a WebRTC audio connection, so it needs Python, `numpy` and Playwright with Chromium. Jansori ships the step-by-step recipe, not a finished script, and asks before installing anything.
+Narration runs through the codex app-server protocol and a WebRTC audio connection, so it needs Python, `numpy` and Playwright with Chromium. Jansori ships a finished script for it, and one for video review (blind watch-and-listen passes, then a script compare, with checks against false passes). It asks before installing anything.
 
 Rules written into the project:
 
@@ -232,9 +232,9 @@ Safety rules:
 
 ## Under the hood
 
-The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`). Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
+The plugin contains only Markdown, JSON and images, no program files. Its tools (a skeleton check, a skill linker, the subscription CLI check, the generation call, the narration and video-review scripts, and the read-only harness audit) are kept as code inside Markdown. The agent writes each one into your project (`.jansori/tools/`, or the `subscription-cli` skill's `scripts/`), checks the copy against a SHA-256 in the plugin, and runs it there, so you can read exactly what runs. They need Python 3 (`python3`, `python` or `py -3`); narration also needs `numpy` and Playwright with Chromium, and video review needs `ffmpeg`. The agent asks before installing any of them. Without Python the agent goes through the same checks by hand from a written checklist and tells you so. `loop/verify.sh` is a bash script; on Windows, run it from Git Bash or WSL.
 
-What it reads and sends: the subscription CLI check and the generation call pass your environment to the codex, agy or grok process with every variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. None of the plugin's code opens a network connection itself. Your content leaves your machine only as a job's prompt, which the codex, agy or grok CLI sends to its own service when you run that job.
+What it reads and sends: every tool that starts codex, agy or grok passes your environment with each variable whose name ends in `_API_KEY` removed, so those CLIs use your subscription sign-in. They never print, save or send a key. Your content leaves your machine only when you run a job, and only to that CLI's own service: a prompt, a narration line, or the video or audio being reviewed (copied first to a temporary folder under a neutral name). The one direct connection the plugin's code makes is the narration script's headless Chromium, which receives the voice over WebRTC from the address codex hands it; it loads no web page.
 
 ## Roadmap
 
