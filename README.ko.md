@@ -255,7 +255,7 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 
 ## 기여
 
-이슈와 PR 환영합니다. 플러그인 본체는 `plugins/jansori/`에 있고, 저장소 루트에는 마켓플레이스 파일 두 개와 README, 로고가 있어요. 릴리스 전에는 `plugins/jansori/.claude-plugin/plugin.json`과 `plugins/jansori/plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate plugins/jansori`와 `claude plugin validate .`를 실행하세요. `plugins/jansori/skills/*/tools/`의 도구 코드를 바꾸면 코드 블록 위에 적힌 SHA-256도 새로 고치세요.
+이슈와 PR 환영합니다. 작업은 `dev` 브랜치에서 하고, PR도 `dev`로 보내 주세요. `main`은 마켓플레이스가 설치해 가는 배포 브랜치라서 메인테이너만 합칩니다. 플러그인 본체는 `plugins/jansori/`에 있고, 저장소 루트에는 마켓플레이스 파일 두 개와 README, 로고가 있어요. 릴리스 전에는 `plugins/jansori/.claude-plugin/plugin.json`과 `plugins/jansori/plugin.json`의 `version`을 함께 올리고(값을 같게, 바뀌어야 설치본이 업데이트됩니다) `claude plugin validate plugins/jansori`와 `claude plugin validate .`를 실행하세요. `plugins/jansori/skills/*/tools/`의 도구 코드를 바꾸면 코드 블록 위에 적힌 SHA-256도 새로 고치세요.
 
 ## 라이선스
 

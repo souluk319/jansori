@@ -255,7 +255,7 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 
 ## Contributing
 
-Issues and pull requests are welcome. The plugin itself lives in `plugins/jansori/`; the repository root holds the two marketplace files, this README and the logo. Before a release, bump `version` in both `plugins/jansori/.claude-plugin/plugin.json` and `plugins/jansori/plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate plugins/jansori` and `claude plugin validate .`. If you change a tool's code in `plugins/jansori/skills/*/tools/`, update the SHA-256 written above its code block.
+Issues and pull requests are welcome. Work happens on `dev`; open pull requests against `dev`. `main` is the release branch the marketplace installs from, and only the maintainer merges into it. The plugin itself lives in `plugins/jansori/`; the repository root holds the two marketplace files, this README and the logo. Before a release, bump `version` in both `plugins/jansori/.claude-plugin/plugin.json` and `plugins/jansori/plugin.json` (keep them equal; installs only update when it changes) and run `claude plugin validate plugins/jansori` and `claude plugin validate .`. If you change a tool's code in `plugins/jansori/skills/*/tools/`, update the SHA-256 written above its code block.
 
 ## License
 
