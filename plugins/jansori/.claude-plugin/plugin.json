@@ -1,7 +1,7 @@
 {
   "name": "jansori",
   "displayName": "Jansori",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "LLM harness setup kit: a short conversation learns how you work and what you want to build, then writes a starter skeleton (AGENTS.md, CLAUDE.md, specs, plan, skills, rules, verify command) that both Claude Code and Codex can read.",
   "author": {
     "name": "Kugnus"
