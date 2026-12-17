@@ -77,6 +77,24 @@ claude plugin update jansori@kugnus
 
 Restart Claude Code afterwards.
 
+### 잔소리쟁이 여자친구 mode (optional)
+
+Jansori comes with an optional voice: a caring girlfriend who nags you, kindly, into short talk, a clear done criterion and never-do rules. It's off until you turn it on, and it changes only how Claude talks. Coding work, confirmations and safety checks stay the same. Say "talk normally" and it drops the voice for the rest of the session. Claude Code only: Codex plugins can't ship a voice.
+
+Turn it on (or pick **Output style** in `/config`):
+
+```text
+/output-style jansori:잔소리쟁이 여자친구
+```
+
+Turn it off:
+
+```text
+/output-style default
+```
+
+Both save to this project's `.claude/settings.local.json`. To use it in every project, set `"outputStyle": "jansori:잔소리쟁이 여자친구"` in `~/.claude/settings.json`.
+
 ## How it works
 
 ```mermaid
@@ -248,6 +266,7 @@ What it reads and sends: every tool that starts codex, agy or grok passes your e
 - [x] Resystem: review and redesign the agent setup of an existing project, on a new branch
 - [ ] `autonomous` preset: a Ralph-style loop that runs the plan to completion with stop conditions and safety limits
 - [ ] `multi-agent` preset: worktrees, file ownership, PR template and review-by-another-agent rules for GitHub
+- [x] Optional voice: 잔소리쟁이 여자친구 mode (output style)
 - [ ] Swappable interview voice (today: replace `plugins/jansori/skills/interview/references/persona.md`)
 
 ## Try it without installing

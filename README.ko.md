@@ -77,6 +77,24 @@ claude plugin update jansori@kugnus
 
 업데이트 후 Claude Code를 다시 시작하세요.
 
+### 잔소리쟁이 여자친구 모드 (선택)
+
+Jansori에는 선택해서 쓰는 말투가 하나 있어요. 짧게 말하라고, 완료 기준과 절대 하면 안 되는 규칙부터 정하라고 다정하게 잔소리하는 여자친구예요. 켜기 전까지는 꺼져 있고, 바뀌는 건 Claude의 말투뿐이에요. 코딩 작업, 확인 절차, 안전 점검은 그대로예요. "평소처럼 말해"라고 하면 그 세션 동안은 말투를 내려놓아요. Claude Code 전용이에요. Codex 플러그인은 말투를 넣을 방법이 없어요.
+
+켜기 (`/config`의 **Output style**에서 골라도 돼요):
+
+```text
+/output-style jansori:잔소리쟁이 여자친구
+```
+
+끄기:
+
+```text
+/output-style default
+```
+
+둘 다 이 프로젝트의 `.claude/settings.local.json`에 저장돼요. 모든 프로젝트에서 쓰려면 `~/.claude/settings.json`에 `"outputStyle": "jansori:잔소리쟁이 여자친구"`를 넣으세요.
+
 ## 동작 방식
 
 ```mermaid
@@ -248,6 +266,7 @@ warn: [tools] deploy: same skill name in .claude/skills and .agents/skills with 
 - [x] 리시스템: 진행 중인 프로젝트의 에이전트 세팅을 점검하고 새 브랜치에서 재설계
 - [ ] `autonomous` 프리셋: 멈춤 조건과 안전장치를 갖춘 랄프식 루프로 계획을 끝까지 실행
 - [ ] `multi-agent` 프리셋: 워크트리, 파일 담당, PR 템플릿, 다른 에이전트의 리뷰 등 GitHub 협업 규칙
+- [x] 선택 말투: 잔소리쟁이 여자친구 모드 (output style)
 - [ ] 인터뷰 말투 바꾸기 (지금은 `plugins/jansori/skills/interview/references/persona.md`를 교체)
 
 ## 설치 없이 써 보기
