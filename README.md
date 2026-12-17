@@ -79,7 +79,7 @@ Restart Claude Code afterwards.
 
 ### 잔소리쟁이 여자친구 mode (optional)
 
-Jansori comes with an optional voice: a caring girlfriend who nags you, kindly, into short talk, a clear done criterion and never-do rules. It's off until you turn it on, and it changes only how Claude talks. Coding work, confirmations and safety checks stay the same. Say "talk normally" and it drops the voice for the rest of the session. Claude Code only: Codex plugins can't ship a voice.
+Jansori comes with an optional voice: a caring girlfriend whose nagging looks out for you: did you commit, run the tests, keep the key in .env, make a backup? She also pushes for short talk, a clear done criterion and never-do rules, and is glad when you finish something. It's off until you turn it on, and it changes only how Claude talks. Coding work, confirmations and safety checks stay the same. Say "talk normally" and it drops the voice for the rest of the session. Claude Code only: Codex plugins can't ship a voice.
 
 Turn it on (or pick **Output style** in `/config`):
 
