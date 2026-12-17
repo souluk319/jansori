@@ -54,6 +54,8 @@ claude plugin marketplace add souluk319/jansori
 claude plugin install jansori@kugnus
 ```
 
+> Claude's official marketplace hasn't approved the orchestration's multimedia generation and output for now. To use it, install Jansori from this personal marketplace (`kugnus`) with the two lines above.
+
 Open Claude Code in your project folder and run:
 
 ```text
@@ -159,6 +161,8 @@ your-project/
 The `existing-code` preset also drafts path rules in `.claude/rules/` and a project map in `AGENTS.md`.
 
 ## Orchestration mode
+
+> Claude's official marketplace hasn't approved this feature for now. To use it, install from the personal marketplace (`kugnus`), as in [Install](#install).
 
 If you pay for ChatGPT, Gemini or Grok, their CLIs can make images, videos and narration on that subscription, with no API key. Agents just don't know how. `/jansori:orchestrate` (or step 5 of the interview) writes it down once:
 
