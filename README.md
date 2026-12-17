@@ -16,6 +16,9 @@ An LLM harness setup kit for **Claude Code** and **Codex**. In one conversation 
 
 [What it does](#what-it-does) · [Install](#install) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Orchestration](#orchestration-mode) · [Resystem](#resystem-an-existing-project) · [Commands](#commands) · [Roadmap](#roadmap)
 
+<a href="docs/jansori_reel_en.mp4"><img src="docs/jansori_reel_en.gif" alt="Jansori in 15 seconds" width="800"></a><br>
+<sub>15-second reel · <a href="docs/jansori_reel_en.mp4">mp4</a></sub>
+
 </div>
 ---
 
