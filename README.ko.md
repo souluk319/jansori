@@ -84,7 +84,7 @@ Jansori에는 선택해서 쓰는 말투가 하나 있어요. 짧게 말하라�
 켜기 (`/config`의 **Output style**에서 골라도 돼요):
 
 ```text
-/output-style jansori:잔소리쟁이 여자친구
+/output-style jansori:gf
 ```
 
 끄기:
@@ -93,7 +93,7 @@ Jansori에는 선택해서 쓰는 말투가 하나 있어요. 짧게 말하라�
 /output-style default
 ```
 
-둘 다 이 프로젝트의 `.claude/settings.local.json`에 저장돼요. 모든 프로젝트에서 쓰려면 `~/.claude/settings.json`에 `"outputStyle": "jansori:잔소리쟁이 여자친구"`를 넣으세요.
+둘 다 이 프로젝트의 `.claude/settings.local.json`에 저장돼요. 모든 프로젝트에서 쓰려면 `~/.claude/settings.json`에 `"outputStyle": "jansori:gf"`를 넣으세요.
 
 ## 동작 방식
 

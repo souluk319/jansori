@@ -84,7 +84,7 @@ Jansori comes with an optional voice: a caring girlfriend who nags you, kindly, 
 Turn it on (or pick **Output style** in `/config`):
 
 ```text
-/output-style jansori:잔소리쟁이 여자친구
+/output-style jansori:gf
 ```
 
 Turn it off:
@@ -93,7 +93,7 @@ Turn it off:
 /output-style default
 ```
 
-Both save to this project's `.claude/settings.local.json`. To use it in every project, set `"outputStyle": "jansori:잔소리쟁이 여자친구"` in `~/.claude/settings.json`.
+Both save to this project's `.claude/settings.local.json`. To use it in every project, set `"outputStyle": "jansori:gf"` in `~/.claude/settings.json`.
 
 ## How it works
 
