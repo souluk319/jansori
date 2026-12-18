@@ -1,0 +1,16 @@
+{
+  "name": "clipsync",
+  "version": "0.1.0",
+  "description": "Share your last few copied texts and images between your Mac and Windows PC, signed in with Google.",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "verify": "bash loop/verify.sh"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "license": "MIT"
+}
