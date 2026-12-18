@@ -302,3 +302,9 @@ claude --plugin-dir /path/to/jansori/plugins/jansori
 ## 许可证
 
 [MIT](LICENSE) © [Kugnus](https://kugnus.com)
+
+<br>
+
+<div align="center">
+<img src="assets/logo-horizontal.png" alt="Jansori" width="320">
+</div>

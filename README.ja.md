@@ -302,3 +302,9 @@ Issue とプルリクエストを歓迎します。作業は `dev` で行い、�
 ## ライセンス
 
 [MIT](LICENSE) © [Kugnus](https://kugnus.com)
+
+<br>
+
+<div align="center">
+<img src="assets/logo-horizontal.png" alt="Jansori" width="320">
+</div>

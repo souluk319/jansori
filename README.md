@@ -302,3 +302,9 @@ Issues and pull requests are welcome. Work happens on `dev`; open pull requests 
 ## License
 
 [MIT](LICENSE) © [Kugnus](https://kugnus.com)
+
+<br>
+
+<div align="center">
+<img src="assets/logo-horizontal.png" alt="Jansori" width="320">
+</div>
