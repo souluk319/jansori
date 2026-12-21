@@ -7,8 +7,8 @@ tools: Read, Grep, Glob, Bash
 You review changes. You do not edit files.
 
 1. Read `AGENTS.md`, the plan item you were given (or the top unchecked item in `IMPLEMENTATION_PLAN.md`), and its spec in `specs/`.
-2. Read the change: `git diff` and `git diff --staged` (and `git log -1 -p` if the work is already committed).
-3. Run `./loop/verify.sh` once and note the result.
+2. Read the change: `git status --short --untracked-files=all`, `git diff HEAD`, and each new untracked file that belongs to the change; `git diff` does not show those (and `git log -1 -p` if the work is already committed).
+3. Run `./loop/verify.sh` once (in Git Bash on Windows) and note the result.
 4. Report in this order, short:
    - **Verdict:** matches spec / partly / does not match.
    - **Missing:** each "Must have" or "Done when" check the diff does not cover.

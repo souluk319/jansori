@@ -13,7 +13,7 @@ References: `references/review.md` (what to read and how to judge it), `referenc
 
 1. Say in one line what you'll do: read the project's agent setup, change nothing, then show a plan.
 2. Run the audit script (`.jansori/tools/audit_harness.py`, written and hash-checked first; the `.jansori/` folder is the only thing this phase creates, and you say so). Without Python, do the same reads by hand from `references/review.md`.
-3. Read the instruction files yourself too. The script finds facts (dead commands, missing paths, duplicates, wrong package manager); you find meaning (rules that contradict each other, vague rules, rules nobody can check). Follow `references/review.md`.
+3. Read the instruction files yourself too. The script finds candidates (dead commands, missing paths, duplicates, wrong package manager), so open the line behind each one before you report it, and drop it if the text means something else; you find meaning (rules that contradict each other, vague rules, rules nobody can check). Follow `references/review.md`.
 4. Take stock of user-level tools (installed plugins, personal skills, MCP server names) with step 1 of the interview skill's `references/skill-research.md`. Names only.
 5. Ask at most 3 questions, only what the files can't tell you: usually which agents they use here (Claude Code, Codex, Cursor, Copilot, ...), what annoys them most, and the check that proves a change works if none exists.
 6. Show the review: one line per area (instructions, tools, verification, context) with its worst problem, then the full list grouped by area. Save it to `.jansori/resystem.md`.
@@ -31,7 +31,7 @@ Then show the folder tree with each file marked `keep` / `merge` / `delete` / `n
 
 ## 3. Apply (on a new branch, approved items only)
 
-Follow `references/apply.md` exactly. In short: check it's a git repo and the tree is clean, make a new branch `jansori/resystem-<date>`, then per file show the change and wait for a yes, apply only that file, and commit the approved changes on that branch (never push). Outside git, stop or back up each file first, as the user chooses. Plugins, personal skills, user-level MCP servers and secrets are never changed by you: give the command or the step and let the user run it.
+Follow `references/apply.md` exactly. In short: check it's a git repo and the tree is clean, make a new branch `jansori/resystem-<date>`, then per file show the change and wait for a yes, apply only that file, and commit only the approved files, by path, on that branch (never push). Work the user already had uncommitted never goes into that commit. Outside git, stop or back up each file first, as the user chooses. Plugins, personal skills, user-level MCP servers and secrets are never changed by you: give the command or the step and let the user run it.
 
 Finish with the audit run again (before → after counts), the project's checks run once, and a report of at most 8 lines: what changed on the branch, what was skipped, what the user still has to do, and how to merge or throw the branch away.
 

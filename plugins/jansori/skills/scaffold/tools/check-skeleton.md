@@ -4,7 +4,7 @@ Checks the skeleton scaffold wrote: required files, the `@AGENTS.md` import, pla
 
 How to install and run it: `../references/tools.md`. Write the code below, exactly, to `.jansori/tools/check_skeleton.py` in the user's project.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `2691f632ec467151b82efae0c8a1eae6bc722ea08d89272ca1206b472962eca2`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `cf8a591fed9bf9be4f2e209aa50555152612198ae1bd2171f612375a9eb343f3`
 
 ```python
 """Jansori skeleton check. Usage: python3 .jansori/tools/check_skeleton.py [project root]
@@ -40,31 +40,48 @@ if os.path.isfile(p("AGENTS.md")):
 if os.path.isfile(p("loop/verify.sh")) and not os.access(p("loop/verify.sh"), os.X_OK):
     errors.append("loop/verify.sh is not executable (chmod +x)")
 
+if os.path.isfile(p("loop/verify.sh")):
+    script = read(p("loop/verify.sh"))
+    if "run()" in script and not re.search(r"^\s*run\s+\S", script, re.M):
+        warnings.append("loop/verify.sh has no check yet; it fails until one is added")
+
 if not os.path.isfile(p("context", "taste.md")):
     warnings.append("no context/taste.md (taste from the interview is not recorded)")
-if os.path.isfile(p("AGENTS.md")) and "Known limits" not in read(p("AGENTS.md")):
+# The marker stays the same when the heading is translated.
+if os.path.isfile(p("AGENTS.md")) and not re.search(r"<!-- jansori:known-limits -->|Known limits", read(p("AGENTS.md"))):
     warnings.append("AGENTS.md has no Known limits section (reality check not recorded)")
 
 specs = p("specs")
 if not os.path.isdir(specs) or not [f for f in os.listdir(specs) if f.endswith(".md")]:
     errors.append("specs/ has no .md spec")
 
-# Leftover template placeholders
-for dirpath, dirnames, filenames in os.walk(root):
-    dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", ".venv", ".jansori")]
-    for fn in filenames:
-        if not fn.endswith((".md", ".sh")):
-            continue
-        fp = os.path.join(dirpath, fn)
-        try:
-            txt = read(fp)
-        except Exception:
-            continue
-        for m in re.findall(r"\{\{[a-z_]+\}\}", txt):
-            errors.append(f"unfilled placeholder {m} in {os.path.relpath(fp, root)}")
-        n = txt.count("TODO(ask)")
-        if n:
-            warnings.append(f"{n} TODO(ask) left in {os.path.relpath(fp, root)}")
+# Leftover template placeholders. Only files Jansori writes are read, and only its own
+# placeholder names count, so the user's own {{templates}} are left alone.
+PLACEHOLDERS = {
+    "acceptance_checks", "area", "area_rules", "ask_vs_decide", "batch_limit", "check_lines",
+    "cli_status_lines", "concrete_taste", "constraints", "date", "disliked_refs", "do_not_touch",
+    "experience", "explanation_pref", "first_impression", "gitignored", "glob", "install_cmd",
+    "known_limits", "later", "liked_refs", "mood_words", "must_have", "never_do",
+    "one_sentence_goal", "output_root", "pain_points", "plan_items", "project_map_or_remove",
+    "python", "report_pref", "review_step_or_remove", "risks", "routing_rows",
+    "rules_from_interview", "run_cmd", "skill_rows", "tool_rows", "topic", "topic_goal", "voice",
+    "voice_chosen_by", "who_uses_it", "working_style_summary",
+}
+written = ["AGENTS.md", "CLAUDE.md", "IMPLEMENTATION_PLAN.md", "loop/verify.sh"]
+for folder in ("context", "specs", ".claude/rules", ".agents/skills"):
+    for dirpath, dirnames, filenames in os.walk(p(folder)):
+        written += [os.path.relpath(os.path.join(dirpath, fn), root) for fn in filenames if fn.endswith((".md", ".sh"))]
+for rel in written:
+    try:
+        txt = read(p(rel))
+    except (OSError, UnicodeDecodeError):
+        continue
+    for name in re.findall(r"\{\{([a-z_]+)\}\}", txt):
+        if name in PLACEHOLDERS:
+            errors.append(f"unfilled placeholder {{{{{name}}}}} in {rel}")
+    n = txt.count("TODO(ask)")
+    if n:
+        warnings.append(f"{n} TODO(ask) left in {rel}")
 
 # Skills: every .agents skill has frontmatter and a .claude link
 src = p(".agents", "skills")

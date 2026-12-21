@@ -4,7 +4,7 @@ Reads any project's agent setup (Claude Code, Codex, Cursor, Copilot, Gemini, Wi
 
 How to install and run it: the scaffold skill's `references/tools.md` (same steps: write, check the hash, run). Write the code below, exactly, to `.jansori/tools/audit_harness.py` in the user's project, then run it with the project root as the argument (add `--json` for the raw result).
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `7172bbe9efa431e0bf81f7285abc15bb36d196ff1911fc5b7741114d3e4f9606`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `94b5ebc8aad44ecab25787190b3485ee432055aaf82babdc57fa11f9d455fb68`
 
 ```python
 """Jansori harness audit. Usage: python3 audit_harness.py [project_root] [--json]
@@ -31,7 +31,8 @@ LOCKS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yar
 def walk(root, max_depth=4):
     for d, dirs, files in os.walk(root):
         rel = Path(d).relative_to(root)
-        dirs[:] = [x for x in dirs if x not in SKIP and not (len(rel.parts) >= max_depth)]
+        dirs[:] = [x for x in dirs if x not in SKIP and not (len(rel.parts) >= max_depth)
+                   and (rel / x).as_posix() != ".claude/worktrees"]
         for f in files:
             yield Path(d) / f
 
@@ -41,6 +42,23 @@ def read(p):
         return p.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def code_lines(text):
+    """Lines inside code fences and `inline code`: only these name commands, prose does not."""
+    out, fence = [], None
+    for line in text.splitlines():
+        m = re.match(r"\s*(`{3,}|~{3,})", line)
+        if m and fence is None:
+            fence = m.group(1)
+        elif m and m.group(1).startswith(fence):
+            fence = None
+        elif fence is not None:
+            out.append(re.sub(r"(^|\s)#.*", "", line))
+        else:
+            out += re.findall(r"`([^`]+)`", line)
+    # a command run in another folder can't be checked against the root
+    return [x for x in out if not re.search(r"\bcd\s|--prefix|--filter|--cwd|\s-C\s", x)]
 
 
 def rel(root, p):
@@ -70,6 +88,7 @@ def skills(root):
                 m = re.search(r"^description:\s*(.+)", text, re.M)
                 found.setdefault(s.name, []).append({
                     "where": base, "link": s.is_symlink(),
+                    "copy": (s / ".jansori-copy").is_file(), "text": text,
                     "real": str(md.resolve()), "description": (m.group(1).strip() if m else "")})
     return found
 
@@ -148,9 +167,13 @@ def audit(root):
         add("instructions", "error", "instructions", f"instructions say {', '.join(named_pm)} but the lockfile is {', '.join(locks)}")
     if len(locks) > 1:
         add("verification", "warn", ".", f"more than one lockfile: {', '.join(locks)}")
-    for m in re.finditer(r"\b(?:npm run|pnpm(?: run)?|yarn(?: run)?|bun run)\s+([\w:.-]+)", alltext):
+    commands = "\n".join(x for t in texts.values() for x in code_lines(t))
+    for m in re.finditer(r"\b(?:npm run|pnpm(?: run)?|yarn(?: run)?|bun run)[ \t]+([\w:.-]+)", commands):
         name = m.group(1)
-        if name in {"install", "add", "i", "run", "exec", "dlx", "x", "create"}:
+        if name.startswith("-") or name in {
+                "install", "add", "i", "run", "exec", "dlx", "x", "create", "init", "remove", "rm", "update", "up",
+                "upgrade", "why", "list", "ls", "outdated", "audit", "publish", "pack", "link", "unlink", "config",
+                "store", "dedupe", "import", "patch", "rebuild", "global", "cache", "set", "workspace", "workspaces"}:
             continue
         if not pkg.is_file():
             add("instructions", "error", "instructions", f"names `{m.group(0)}` but there is no package.json")
@@ -158,8 +181,8 @@ def audit(root):
             add("instructions", "error", "instructions", f"names `{m.group(0)}` but package.json has no script `{name}`")
     mk = root / "Makefile"
     targets = set(re.findall(r"^([\w.-]+):", read(mk), re.M)) if mk.is_file() else set()
-    for m in re.finditer(r"\bmake\s+([\w.-]+)", alltext):
-        if m.group(1) not in targets:
+    for m in re.finditer(r"(?:^|[;&|]|\$)[ \t]*make[ \t]+([\w.-]+)(?![\w.=-])", commands, re.M):
+        if not m.group(1).startswith("-") and m.group(1) not in targets:
             add("instructions", "error", "instructions", f"names `make {m.group(1)}` but the Makefile has no such target")
 
     # ---- tools
@@ -167,7 +190,11 @@ def audit(root):
     for name, entries in sk.items():
         inventory["skills"][name] = [e["where"] + (" (link)" if e["link"] else "") for e in entries]
         reals = {e["real"] for e in entries}
-        if len(entries) > 1 and len(reals) > 1:
+        copies = [e for e in entries if e["copy"]]
+        if len(reals) > 1 and copies:  # made by the skill linker where symlinks are not allowed
+            if len({e["text"] for e in entries}) > 1:
+                add("tools", "warn", name, "the copy in .claude/skills is out of date; run the skill linker with --refresh")
+        elif len(entries) > 1 and len(reals) > 1:
             add("tools", "warn", name, "same skill name in .claude/skills and .agents/skills with different files; keep one and link the other")
     names = list(sk)
     for i, a in enumerate(names):
@@ -220,7 +247,7 @@ def audit(root):
     if "[tool.pytest" in read(root / "pyproject.toml"):
         checks.append("pyproject.toml pytest")
     ci = [rel(root, p) for p in files if rel(root, p).startswith((".github/workflows/", ".gitlab-ci", ".circleci/"))]
-    tests = [p for p in files if re.search(r"(^|/)(tests?|__tests__|spec)/|[._-](test|spec)\.\w+\Z", rel(root, p))]
+    tests = [p for p in files if re.search(r"(^|/)(tests?|__tests__|spec)/|[._-](test|spec)\.\w+\Z|(^|/)test_[^/]*\.py\Z", rel(root, p))]
     inventory["verification"] = checks + (["CI: " + ", ".join(ci)] if ci else []) + [f"{len(tests)} test files"]
     if not checks:
         add("verification", "error", ".", "no check command found (test, lint, typecheck or a verify script); agents can't prove a change works")

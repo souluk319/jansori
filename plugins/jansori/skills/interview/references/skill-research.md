@@ -21,9 +21,9 @@ Look before you search. Check each place below that exists, for each agent the u
 Rules for the inventory:
 - Record names, versions, scope and what each one is for (from its own description). Never copy or print values from MCP or plugin settings: `env`, `headers` and similar fields often hold API keys.
 - Claude Code's MCP servers come from `claude mcp list`, its own command, which covers every scope. Never open Claude Code's own config files for this: they hold far more than MCP settings.
-- `claude mcp list` prints `name: command or URL - status`, and the command or URL can hold a token. Run it from the project root through this `awk` filter, which keeps only each server's name and state (`connected`, `failed`, `needs auth`, `pending`, `not checked`, `other`) and drops the rest. It needs no Python and nothing outside a standard shell:
+- `claude mcp list` prints `name: command or URL - status`, and the command or URL can hold a token. Run it from the project root through this `awk` filter, which keeps only each server's name and state (`connected`, `failed`, `needs auth`, `pending`, `not checked`, `other`) and drops the rest. Names may hold spaces and colons (`claude.ai Google Drive`, `plugin:name:server`); the name ends at the first colon followed by a space. It needs no Python and nothing outside a standard shell:
   ```bash
-  claude mcp list 2>&1 | awk '/^[A-Za-z0-9_.-]+: /{n=$0; sub(/: .*/,"",n); s=tolower($0); sub(/.* - /,"",s); t="other"; if(s~/failed/)t="failed"; else if(s~/needs auth/)t="needs auth"; else if(s~/pending/)t="pending"; else if(s~/not checked/)t="not checked"; else if(s~/connected/)t="connected"; print n, t}'
+  claude mcp list 2>&1 | awk '/^[^ \t].*: .* - /{n=$0; sub(/: .*/,"",n); s=tolower($0); sub(/.* - /,"",s); t="other"; if(s~/failed/)t="failed"; else if(s~/needs auth/)t="needs auth"; else if(s~/pending/)t="pending"; else if(s~/not checked/)t="not checked"; else if(s~/connected/)t="connected"; print n, t}'
   ```
   On Windows, run it in Git Bash, the shell Claude Code itself uses there; `awk` comes with it.
   It starts each server for a moment to check its health, as Claude Code does when a session opens, so it takes a few seconds. That check also shows servers that are installed but broken (`failed`): note them for the plan.
