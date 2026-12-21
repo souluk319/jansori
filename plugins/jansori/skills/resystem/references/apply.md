@@ -13,7 +13,7 @@ git branch --show-current
 ```
 
 - **Not a git repo:** say so and offer two choices, then wait: stop here (the plan in `.jansori/resystem.md` stays), or go on with a backup of every file before it changes, under `.jansori/backup/<YYYYMMDD-HHMMSS>/` at the same relative path. Don't run `git init` unless they ask.
-- **Uncommitted changes** (ignore `.jansori/`, which phase 1 made): show the list and ask them to commit or stash it themselves first. Don't stash, reset or commit their work for them. Go on only once `git status --porcelain` shows nothing but `.jansori/`, or they say to carry the changes onto the new branch.
+- **Uncommitted changes** (ignore `.jansori/`, which phase 1 made): show the list and ask them to commit or stash it themselves first. Don't stash, reset or commit their work for them. Go on only once `git status --porcelain` shows nothing but `.jansori/`, or they say to carry the changes onto the new branch. Carried changes stay uncommitted: note the list, and don't edit, move or delete a file on it. If the plan needs one of those files, ask the user to commit their change to it first, or skip that row.
 - **No current branch** (detached HEAD): ask which branch to start from.
 
 Remember the current branch as `<base>`.
@@ -42,15 +42,16 @@ Skills: make `.agents/skills/<name>` the one real copy and link it into `.claude
 ## 4. Check and commit
 
 1. Run the audit script again and show before → after counts per area.
-2. Run the project's checks once (`loop/verify.sh` or the agreed command) and report honestly.
+2. Run the project's checks once (`loop/verify.sh`, run as the verify skill says, or the agreed command) and report honestly.
 3. Commit the approved changes on the resystem branch, with a message listing what changed. Never push.
 
 ```bash
 git add -- <each file you created or changed>
-git commit -m "Resystem agent setup (Jansori)"
+git commit -m "Resystem agent setup (Jansori)" -- <each file you created, changed, moved or deleted>
+git show --name-status --format=%s HEAD
 ```
 
-Add files by name, never `git add -A`, so `.jansori/` and anything the user carried over stay out of the commit. `git mv` and `git rm` are already staged.
+Add only files that exist, by name, never `git add -A`. Always give `git commit` the paths after `--`: without them it also commits whatever the user had already staged. For a move, name both the old and the new path; for a delete, the old path. The last command must list only approved files. If it lists anything else, stop and tell the user before going on, and don't offer the throw-away command below.
 
 ## 5. Report
 

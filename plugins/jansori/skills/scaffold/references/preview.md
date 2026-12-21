@@ -46,7 +46,7 @@ How one unit of work flows once the skeleton exists. Fill the boxes from the ans
  (lint → typecheck → test)
         │ pass
         ▼
- reviewer agent compares diff with spec      (optional)
+ review: compare diff with spec      (existing-code preset)
         │
         ▼
  you check the result ◄── human checkpoint
@@ -56,6 +56,7 @@ How one unit of work flows once the skeleton exists. Fill the boxes from the ans
 ```
 
 Rules for the pipeline:
+- Draw the review box when the preset is `existing-code` or the user asked for reviews; leave it out otherwise. It must match the review step in `AGENTS.md`.
 - Name the actual checks agreed in the interview. If none were agreed, write `verify: TODO(ask)` in the box rather than inventing commands.
 - Show every point where the user is asked as `◄── human checkpoint`.
 - If the reality check said "no parallel agents", show one lane only and add the line `one agent at a time (machine limit)` under the diagram. Never draw parallel lanes the plan does not have.
