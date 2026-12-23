@@ -32,17 +32,18 @@ GIF: make a video, then use the ffmpeg line in `references/recipes.md`.
 ## Narration
 
 ```bash
+{{python}} .agents/skills/subscription-cli/scripts/narrate_codex.py --check-deps
 {{python}} .agents/skills/subscription-cli/scripts/narrate_codex.py --scenes <scenes.json> --out-dir <dir> --voice {{voice}}
 {{python}} .agents/skills/subscription-cli/scripts/narrate_codex.py --text "<line>" --out <file.wav> --voice {{voice}}
 ```
 
-The scenes file is `{"scenes": [{"id": "s01", "text": "...", "direction": "..."}]}`; each line is saved as `<dir>/<id>.wav`, and existing WAVs are kept unless `--overwrite`. `--list-voices` shows the voices without spending quota. Act on the exit code:
+The scenes file is `{"scenes": [{"id": "s01", "text": "...", "direction": "..."}]}`; each line is saved as `<dir>/<id>.wav`, and existing WAVs are kept unless `--overwrite`. `--check-deps` checks numpy, Playwright and Chromium launch locally without Codex. `--list-voices` only lists voices and cannot confirm recording readiness. Act on the exit code:
 
 | Code | Meaning | Do |
 | --- | --- | --- |
 | 0 | Every line recorded and its transcript matched | A person listens before it ships |
 | 4 | Voice not in the list | Report the printed list. Don't pick another voice |
-| 5 | Not a ChatGPT login, or numpy/Playwright missing | Report it. Installing is the user's call |
+| 5 | Not a ChatGPT login, or local recording dependencies failed | Report it. Installing is the user's call |
 | 10 to 15 | The line failed after retries (no speech, disconnect, mismatch, stopped early, extra words, another line mixed in) | Report the line and code. Don't edit the text to make it pass |
 | 2, 3, 16 | Scenes file changed, another run holds the file, save failed | Re-run once the cause is gone |
 
@@ -71,6 +72,8 @@ The fields are explained in `references/recipes.md`. It prints the same `status`
 {{python}} .agents/skills/subscription-cli/scripts/review_video.py <video.mp4> --out-dir <dir> --script <scenes.json> [--focus 3.0-6.5 --question "..."]
 {{python}} .agents/skills/subscription-cli/scripts/review_video.py <line.wav> --out-dir <dir> --expect "<line>"
 ```
+
+For local measurements only use `--skip-model`. If FFmpeg lacks drawtext, timestamped audio and focus sheets are unavailable. Put a build with drawtext first on PATH before retrying.
 
 It writes `<dir>/review.json` and `review.md`. Exit 0 means the requested checks completed, 4 means findings need a look (read `review.md`), 2 means unverified (the model didn't get the picture or sound, or agy isn't available), 3 means the self-test failed. None of these is approval: a person watches and listens. Run with `--check` before calling a video reviewed; it says whether a complete review exists for the current file.
 
