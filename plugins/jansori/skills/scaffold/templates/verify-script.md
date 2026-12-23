@@ -15,6 +15,9 @@ fail=0
 ran=0
 trap 'fail=1' ERR  # also catches a failing command left outside run
 run() {
+  if [ "$#" -lt 2 ]; then
+    echo "    FAILED: expected run <name> <command>, got: run $*"; fail=1; return 1
+  fi
   local name="$1"; shift
   echo "==> $name: $*"
   ran=$((ran + 1))
