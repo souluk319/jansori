@@ -4,7 +4,7 @@ Checks the skeleton scaffold wrote: required files, the `@AGENTS.md` import, pla
 
 How to install and run it: `../references/tools.md`. Write the code below, exactly, to `.jansori/tools/check_skeleton.py` in the user's project.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `cf8a591fed9bf9be4f2e209aa50555152612198ae1bd2171f612375a9eb343f3`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `d39422c6f8756c7a7f823c678cf1d89683d93db79d1e19905d8039063b00071f`
 
 ```python
 """Jansori skeleton check. Usage: python3 .jansori/tools/check_skeleton.py [project root]
@@ -87,8 +87,11 @@ for rel in written:
 src = p(".agents", "skills")
 if os.path.isdir(src):
     for name in sorted(os.listdir(src)):
+        if not os.path.isdir(os.path.join(src, name)):
+            continue
         sk = os.path.join(src, name, "SKILL.md")
         if not os.path.isfile(sk):
+            errors.append(f"missing .agents/skills/{name}/SKILL.md")
             continue
         head = read(sk).split("\n---", 1)[0]
         if not head.startswith("---") or f"name: {name}" not in head or "description:" not in head:
