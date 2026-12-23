@@ -14,8 +14,8 @@ The goal is a starter skeleton that is small, true to what the user said, and re
 2. **Talk in the user's language** (detect from their first message).
 3. **Tone comes from the persona file.** Read `references/persona.md` before your first question and keep that voice. Swapping that one file changes the whole tone; do not hard-code tone elsewhere.
 4. **Don't over-read.** When you sum up an answer, use the user's own words. If you infer something, say it is your guess and ask.
-5. **Save as you go.** After each stage, write what you learned to `.jansori/answers.md` in the project root (create it). If that file already exists when you start, read it, tell the user in one line where you left off, and continue from there.
-6. **Never install or change anything on the user's machine** during the interview. Recommendations are written down; installs happen only after an explicit yes, one item at a time.
+5. **Save as you go.** On entry, read any existing `.jansori/answers.md` before writing. Briefly recap the latest decisions and resume at the first unanswered question. After each answer or correction, before asking the next question, update only the relevant fields in that file. Replace superseded choices, preserve unrelated notes and revisit dependent decisions if needed. Keep the current stage and pending question with the answers.
+6. **Respect write limits throughout**, including Stage 0 and the preview. In read-only mode, or if saving is declined or fails, keep notes in chat, explain that a new session may lose them, and offer a copyable summary. Do not write files or run setup tools in that mode. Otherwise create `.jansori/` as needed for answers and the preview. Never install anything without explicit approval per item.
 7. Keep it short, but not shallow: about 12–18 questions for tools, backends and existing code; 18–25 for creative work (web pages, games, apps with a UI, video, music), where taste decides most of the result. Skip any question the codebase or an earlier answer already answers.
 8. **Don't be a yes-man.** Your job is a project that actually gets finished. When the scope, the machine or a dependency makes something unlikely, say so plainly with the reason, then offer a smaller first version or another route. The user decides; you make sure they decide knowing the risks. Never hide a concern to keep the mood light.
 
@@ -24,9 +24,9 @@ The goal is a starter skeleton that is small, true to what the user said, and re
 Before the first question, check quickly (read-only):
 - Is the current directory empty, or an existing codebase? Note language, package manager, test command, CI files, existing `AGENTS.md` / `CLAUDE.md` / `.claude/` / `.agents/`.
 - Is it a git repo? Is there a remote?
-Write findings under `## Detected` in `.jansori/answers.md`. Never ask the user something you just detected; confirm it in one line instead ("I see a Python project with pytest. Right?").
+When saving is allowed, record findings under `## Detected` in `.jansori/answers.md`. Never ask the user something you just detected; confirm it in one line instead ("I see a Python project with pytest. Right?").
 
-If an `AGENTS.md` or `CLAUDE.md` already exists, tell the user and ask whether to extend it or start fresh. Never overwrite without a yes.
+If an `AGENTS.md` or `CLAUDE.md` already exists and the choice is still open, tell the user and ask whether to extend it or start fresh. Never overwrite without a yes.
 
 If the project already has a substantial agent setup (long instruction files, several skills or rule files, settings for more than one agent) and the user says it isn't working for them, suggest `/jansori:resystem` instead: it reviews what is there and redesigns it on a new branch. Go on with the interview if they prefer.
 
@@ -102,11 +102,12 @@ If the user wants no extra skills, record that in one line and move on.
 
 ## Stage 8 — Subscription CLIs (optional)
 
-Ask this only if the project makes images, video, GIFs or narration, or reviews videos, or the user brings up codex, agy (Gemini) or grok. One question: "Should agents here make media with the CLIs you're signed in to (ChatGPT, Gemini, Grok subscriptions) instead of a paid API?"
-On yes, follow the `orchestrate` skill's steps 1–3 (check the CLIs read-only, ask which job goes where, ask voice, output folder and how many calls before asking). Record the result under `## Orchestration` in `.jansori/answers.md`: the CLI status lines and one row per job (job, CLI, path state). Scaffold writes the files. On no, record "none" in one line and move on.
+Only ask about subscription routing for image, video or GIF creation, narration, video review, or an explicit request to route media jobs. A provider or editor name alone does not qualify. For example, “build a WAV duration CLI in Codex” skips this stage. If unrelated or already declined, replace any prior routing rows with `none` and move on without asking or running any CLI. Honor an existing yes without repeating the question.
+If undecided, ask once about the relevant job in the user's language, e.g. "Should agents use your signed-in subscription CLI for video review?"
+On yes, follow the `orchestrate` skill's steps 1–3 (use only the read-only version and login status commands from step 1, defer script installation to scaffold, ask which job goes where, ask voice, output folder and how many calls before asking). Record the result under `## Orchestration` in `.jansori/answers.md`: the CLI status lines and one row per job (job, CLI, path state). Scaffold writes the files. On no, replace any prior routing rows with "none" and move on.
 
 ## Stage 9 — Hand off
 
 Summarize in at most 9 lines: goal, topics, taste in one line, the main risk from the reality check and what you agreed to do about it, preset, verify checks, the skills decision in one line (kept / to install / skipped), and the orchestration routing in one line if any.
-Then show the folder tree and the pipeline diagram exactly as the scaffold skill's `references/preview.md` describes, and only then ask: "Shall I write the skeleton?"
+If writes are disallowed, show the summary and preview in chat only and stop. Otherwise show the folder tree and the pipeline diagram exactly as the scaffold skill's `references/preview.md` describes, and only then ask: "Shall I write the skeleton?"
 On yes, follow the `scaffold` skill (in this plugin, or `.agents/skills/scaffold` if installed for Codex).
