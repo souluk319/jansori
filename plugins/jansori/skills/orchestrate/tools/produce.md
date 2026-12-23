@@ -6,7 +6,7 @@ How to install and run it: the scaffold skill's `references/tools.md` (same step
 
 Needs `ffmpeg` and `ffprobe` on PATH for a film. `--dry-run` checks the plan and counts the calls without spending quota.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `691fcbdef0171f108b0d6abe4114a051b5c236d29b44767b5b58190775f55ac1`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `470ae695279f7cf1169f547171567b773adc4d35ac03dd8bedec14eaa0e6a372`
 
 ```python
 """Jansori production: one plan in, one finished film or page out. Usage:
@@ -385,6 +385,16 @@ def run(a):
     missing = [] if suffix == ".html" else [t for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]
     if missing:  # before any call, so no quota is spent on a piece that can't be joined
         raise Stop("FAIL", f"not installed: {', '.join(missing)}")
+    if calls["narration"] and (calls["image"] or calls["video"]):
+        # Fail before spending visual quota on a film that cannot be narrated.
+        script = Path(__file__).with_name("narrate_codex.py")
+        try:
+            check = subprocess.run([sys.executable, str(script), "--check-deps"],
+                                   capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise Stop("FAIL", f"narration preflight failed: {exc}")
+        if check.returncode:
+            raise Stop("FAIL", f"narration preflight failed: {check.stderr.strip()}")
     open_work(work)
     done = False
     tmp = None

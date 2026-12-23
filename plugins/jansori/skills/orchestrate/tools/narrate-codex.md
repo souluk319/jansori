@@ -6,11 +6,12 @@ How to install and run it: the scaffold skill's `references/tools.md` (same step
 
 Needs Python 3, `numpy`, and Playwright with Chromium (`pip install numpy playwright`, then `playwright install chromium`). Installing them is the user's call: name them and ask first. `--list-voices` needs only codex. Every recorded line spends codex quota.
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `b933d3819f968ee3a8eece281ecaed437e1637deadc832684aee02c7c1505ca1`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `a32a765654965981f31afc858dac76d65c2de31595245f9746a810cdacf15056`
 
 ```python
 """Jansori narration: codex subscription (GPT Live voice) -> one WAV per line, with no API key.
 
+  python3 narrate_codex.py --check-deps  # local only, no Codex connection
   python3 narrate_codex.py --list-voices
   python3 narrate_codex.py --text "The line to read." --out narration/intro.wav [--direction "calm, slow"]
   python3 narrate_codex.py --scenes scenes.json --out-dir narration [--only s01,s03] [--voice haetsal]
@@ -56,6 +57,7 @@ ending not reached, 13 early termination, 14 unrequested extra words, 15 neighbo
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import base64
 import datetime as dt
 import difflib
@@ -278,19 +280,41 @@ class AppServer:
             pass
 
 
+def recording_tools(stack):
+    """Check every local prerequisite before contacting Codex. Reuse the browser for recording."""
+    problems = []
+    try:
+        import numpy as np
+    except (ImportError, OSError) as exc:
+        problems.append(f"numpy: {exc}")
+    try:
+        from playwright.sync_api import sync_playwright
+    except (ImportError, OSError) as exc:
+        problems.append(f"Playwright: {exc}")
+    else:
+        try:
+            pw = stack.enter_context(sync_playwright())
+            browser = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+            stack.callback(browser.close)
+        except Exception as exc:
+            problems.append(f"Chromium launch: {exc}")
+    if problems:
+        raise TtsError(5, f"{sys.executable}: " + "; ".join(problems))
+    return np, browser
+
+
 class Session:
     """One realtime session; speak() records one scene at a time."""
 
     def __init__(self, voice: str, tail_silence: float, fallback_silence: float, lang: str = "ko",
                  instruction: str | None = None, verbose: bool = False):
-        self.np = None  # numpy is imported once recording starts, so --list-voices runs without it
         self.voice, self.tail_silence, self.fallback_silence, self.verbose = voice, tail_silence, fallback_silence, verbose
         self.lang = lang
         self.instruction = instruction or DEV_INSTRUCTION[lang]
         self.srv = AppServer()
         self.meta: dict = {"codex_cli": self.srv.version, "codex_path": self.srv.exe,
                            "api_keys_removed_from_env": self.srv.removed_keys, "voice": voice}
-        self.pw = self.browser = self.page = None
+        self.np = self.browser = self.page = None
         self.tid = ""
         self.dc_event_types: dict[str, int] = {}
         self.playback_signal_seen = False
@@ -325,16 +349,6 @@ class Session:
         if isinstance(t.get("model"), str):
             self.meta["thread_model_reported"] = t["model"]
 
-        try:
-            import numpy as np
-            from playwright.sync_api import sync_playwright
-        except ImportError as exc:
-            raise TtsError(5, f"recording needs numpy and Playwright with Chromium ({exc}); "
-                              "ask the user before installing them")
-        self.np = np
-
-        self.pw = sync_playwright().start()
-        self.browser = self.pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         ctx = self.browser.new_context()  # fresh, isolated, non-persistent
         self.page = ctx.new_page()
         self.page.route("http://localhost/jansori-receiver", lambda r: r.fulfill(content_type="text/html", body=RECEIVER_HTML))
@@ -540,12 +554,6 @@ class Session:
                 time.sleep(0.3)
         except Exception:
             pass
-        for obj, meth in ((self.browser, "close"), (self.pw, "stop")):
-            try:
-                if obj:
-                    getattr(obj, meth)()
-            except Exception:
-                pass
         self.srv.close()
 
 
@@ -619,6 +627,11 @@ def load_scenes(path: Path) -> tuple[list[dict], str | None, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    with ExitStack() as stack:
+        return run(argv, stack)
+
+
+def run(argv, stack):
     utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--text", help="single line to read")
@@ -640,13 +653,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retries", type=int, default=2,
                     help="extra attempts per line after a content failure (codes 10,12,13,14,15); the old WAV stays until one succeeds")
     ap.add_argument("--list-voices", action="store_true")
+    ap.add_argument("--check-deps", action="store_true", help="check local recording dependencies without Codex")
     ap.add_argument("--debug-dump", help="write every realtime notification and data-channel event to this JSON file")
     a = ap.parse_args(argv)
 
     single = a.text is not None
+    if a.check_deps and (single or a.scenes or a.list_voices):
+        ap.error("--check-deps cannot be combined with recording or --list-voices")
     if a.list_voices and (single or a.scenes):
         ap.error("--list-voices cannot be combined with recording")
-    if not a.list_voices:
+    if not (a.list_voices or a.check_deps):
         if single == bool(a.scenes):
             ap.error("give either --text with --out, or --scenes with --out-dir")
         if single and (not a.out or a.out_dir or a.only or Path(a.out).suffix.lower() != ".wav"):
@@ -702,15 +718,22 @@ def main(argv: list[str] | None = None) -> int:
             log(f"KEEP {j['scene_id']}: {j['out']} exists (use --overwrite to replace)")
         else:
             todo.append(j)
-    if not todo and not a.list_voices:
+    if not todo and not (a.list_voices or a.check_deps):
         log("nothing to generate")
         return 0
 
     try:
+        if not a.list_voices:
+            np, browser = recording_tools(stack)
+            if a.check_deps:
+                print(f"PASS: {sys.executable}: numpy, Playwright and Chromium launch (local only)")
+                return 0
         sess = Session(voice, a.tail_silence, a.fallback_silence, lang, instruction)
     except TtsError as e:
         print(f"TTS_FAILED code={e.code}: {e.reason}", file=sys.stderr, flush=True)
         return e.code
+    if not a.list_voices:
+        sess.np, sess.browser = np, browser
     results, rc = [], 0
     try:
         sess.meta["lang"] = lang

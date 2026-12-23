@@ -25,7 +25,7 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
    - `.agents/skills/subscription-cli/scripts/check_clis.py` (step 1) and `generate.py` from `tools/generate.md`, both hash-checked.
    - If narration was chosen: `narrate_codex.py` from `tools/narrate-codex.md`. If video review was chosen: `review_video.py` from `tools/review-video.md`. Same folder, hash-checked.
    - If finished films or pages were chosen: `produce.py` from `tools/produce.md`, hash-checked. With narration it also needs this version's `narrate_codex.py`; a project set up by Jansori 0.10 or earlier has an older one, so show the change and ask before replacing it.
-   - Their dependencies: narration needs `numpy` and Playwright with Chromium; films and review need `ffmpeg` and `ffprobe`. Check what is already there (`PY -c "import numpy, playwright"`, `ffmpeg -version`), then name what is missing and ask before installing anything. Without a yes, write the scripts anyway and say which runs will fail until it is installed.
+   - Their dependencies: narration needs `numpy` and Playwright with Chromium; films and review need `ffmpeg` and `ffprobe`. Run `PY .agents/skills/subscription-cli/scripts/narrate_codex.py --check-deps` with the recording interpreter for narration. For film and review check `ffmpeg -version` and `ffprobe -version`. For review confirm `ffmpeg -hide_banner -filters` lists drawtext for audio timestamps and focus sheets. Report missing prerequisites and ask before installing anything. Without a yes, write the scripts anyway and say which runs will fail until it is installed.
    - `context/orchestration.md` from `templates/orchestration.md`, one row per chosen job, for example:
      `| Image | grok | \`python3 .agents/skills/subscription-cli/scripts/generate.py grok image "<prompt>"\` | \`outputs/grok/<time>/\` | unverified |`
      Narration: `| Narration | codex | \`python3 .agents/skills/subscription-cli/scripts/narrate_codex.py --scenes <scenes.json> --out-dir <dir>\` | \`<dir>/<id>.wav\` | verified |`
@@ -34,7 +34,7 @@ Run it on its own in a project, or from the interview (Stage 8) and scaffold.
    - In `AGENTS.md`, under rules, one line: "Media jobs (image, video, narration, review) go through the subscription CLIs: read `context/orchestration.md` and the `subscription-cli` skill before calling any of them. Never switch to a paid API or another provider without asking." Create no AGENTS.md here if it doesn't exist; tell the user to run the interview first, or write only the skill and the context file.
    - Link the new skill into `.claude/skills/` with the scaffold skill's linker.
    - Add the output folder to `.gitignore` if the user agrees.
-5. **Report** what was written, which rows are unverified, and which dependencies are still missing. Do not run a generation, narration or review call to "test" it unless the user asks: each call spends their quota. `produce.py --dry-run`, `narrate_codex.py --list-voices` and `review_video.py --skip-model` spend none and are fine to run.
+5. **Report** what was written, which rows are unverified, and which dependencies are still missing. Do not run a generation, narration or review call to "test" it unless the user asks: each call spends their quota. `produce.py --dry-run`, `narrate_codex.py --check-deps` (local only), `narrate_codex.py --list-voices` (Codex voice inventory only) and `review_video.py --skip-model` spend none and are fine to run.
 
 ## Never
 

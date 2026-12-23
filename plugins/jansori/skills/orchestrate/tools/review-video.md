@@ -6,7 +6,7 @@ How to install and run it: the scaffold skill's `references/tools.md` (same step
 
 Needs `ffmpeg` and `ffprobe` on PATH and agy signed in; Python standard library otherwise. Without agy only the local measurements run and the result is `unverified`. Every pass spends agy quota (a video takes 2 to 4 calls, plus one per `--focus` range, plus a retry when evidence is missing).
 
-Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `7c09f6e4aa01f921223f352cfbab64548699adc973df57edd00c0dd8fa5db6fa`
+Expected SHA-256 (after line endings are made LF and trailing blank lines are trimmed to one newline): `ff07a6115f6b0a24e1a3251d14f4fcc230c92d9fa20703b0f6529f05809cad73`
 
 ```python
 """Jansori video review: agy (Gemini, subscription login) watches and listens to a finished MP4 or WAV.
@@ -678,7 +678,18 @@ def main() -> int:
         if have_audio and not audio_only:
             shutil.copyfile(extracted_wav, out_dir / f"{a.label}_mp4_audio.wav")   # the exact audio that was reviewed
 
+        ffmpeg = which_tool("ffmpeg")
+        filters = run([ffmpeg, "-hide_banner", "-filters"])
+        drawtext = filters.returncode == 0 and re.search(r"^\s*\S+\s+drawtext\s", filters.stdout, re.M)
+        blocked = not drawtext and (have_audio or bool(a.focus))
+        if blocked:
+            report["unverified"].append(
+                f"{ffmpeg}: drawtext unavailable for audio timecodes and focus sheets. "
+                "Put a drawtext-enabled FFmpeg build first on PATH and retry. Model calls skipped.")
+
         def run_pass(name, prompt, staged, streams, *, retry=None):
+            if blocked:
+                return None
             if a.skip_model or not backend.available():
                 report["unverified"].append(f"{name}: reviewer not run ({'--skip-model' if a.skip_model else 'agy not installed'})")
                 return None
@@ -721,7 +732,7 @@ def main() -> int:
         if not audio_only:
             av = run_pass("1_blind_av", PROMPT_AV.format(clip=clip, rule=JSON_RULE, extra=extra), [clip],
                           "original MP4: verify video and audio together")
-        if have_audio:
+        if have_audio and drawtext:
             try:
                 timecoded_audio_mp4(extracted_wav, work / "audio_tc.mp4", font)
             except RuntimeError as exc:
@@ -748,10 +759,10 @@ def main() -> int:
 
                 alternate = "audio_tc.mp4" if au is not None else "audio.wav"
                 run_pass("3_script_check", *script_input(clip), retry=script_input(alternate))
-        else:
+        elif not have_audio:
             report["unverified"].append("audio: no audio stream or extraction failed")
 
-        for n, rng in enumerate(a.focus, 1):
+        for n, rng in enumerate(a.focus if drawtext else [], 1):
             t0, t1 = (float(x) for x in rng.split("-"))
             sheets = contact_sheets(src, work, t0, t1, a.focus_fps, f"f{n}", font)
             for s in sheets:
